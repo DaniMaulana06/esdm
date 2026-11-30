@@ -3,6 +3,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItemType, SharedData } from '@/types';
 import NavUser from './NavUser.vue';
+import NotificationBell from './NotificationBell.vue';
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { Building2 } from 'lucide-vue-next';
@@ -57,6 +58,8 @@ const user = computed(() => page.props.auth.user);
                     {{ user.bku }}
                 </span>
             </div>
+
+            <NotificationBell v-if="user?.role === 'admin' || user?.role === 'operator_bku'" />
 
             <NavUser class="shrink-2" />
         </div>

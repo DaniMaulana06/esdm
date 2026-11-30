@@ -7,9 +7,14 @@ use App\Http\Requests\StoreJustifikasiRequest;
 use App\Models\AuditLogs;
 use App\Models\Justifikasi;
 use App\Models\LaporanHarian;
+use App\Models\User;
+use App\Notifications\JustifikasiDiajukan;
+use App\Notifications\JustifikasiDiproses;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -79,7 +84,7 @@ class JustifikasiController extends Controller
                 );
         }
 
-        Justifikasi::create([
+        $justifikasi = Justifikasi::create([
             'laporan_harian_id' => $laporanHarian->id,
             'bku_id' => $user->bku_id,
             'alasan_revisi' => $request->alasan_revisi,
@@ -87,6 +92,8 @@ class JustifikasiController extends Controller
             'lifting_usulan' => $request->lifting_usulan,
             'status' => 'pending',
         ]);
+
+        $this->kirimNotifikasiKeAdmin($justifikasi);
 
         return redirect()
             ->route('laporan-harian.index')
@@ -158,6 +165,8 @@ class JustifikasiController extends Controller
             ]);
         });
 
+        $this->kirimNotifikasiKeOperator($justifikasi);
+
         $message = $request->status === 'approved'
             ? 'Pengajuan Justifikasi Revisi telah disetujui dan data laporan harian telah diperbarui.'
             : 'Pengajuan Justifikasi Revisi telah ditolak.';
@@ -165,5 +174,37 @@ class JustifikasiController extends Controller
         return redirect()
             ->back()
             ->with('success', $message);
+    }
+
+    private function kirimNotifikasiKeAdmin(Justifikasi $justifikasi): void
+    {
+        try {
+            $justifikasi->loadMissing(['bku', 'laporanHarian']);
+
+            $admins = User::where('role', 'admin')->get();
+
+            if ($admins->isNotEmpty()) {
+                Notification::send($admins, new JustifikasiDiajukan($justifikasi));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim notifikasi justifikasi baru: '.$e->getMessage());
+        }
+    }
+
+    private function kirimNotifikasiKeOperator(Justifikasi $justifikasi): void
+    {
+        try {
+            $justifikasi->refresh()->loadMissing(['bku', 'laporanHarian', 'peninjau']);
+
+            $operators = User::where('role', 'operator_bku')
+                ->where('bku_id', $justifikasi->bku_id)
+                ->get();
+
+            if ($operators->isNotEmpty()) {
+                Notification::send($operators, new JustifikasiDiproses($justifikasi));
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim notifikasi hasil justifikasi: '.$e->getMessage());
+        }
     }
 }

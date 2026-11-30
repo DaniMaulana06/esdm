@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Resources\NotificationResource;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -52,6 +53,12 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn() => $request->session()->get('success'),
                 'error' => fn() => $request->session()->get('error'),
             ],
+            'notifications' => fn() => $request->user()
+                ? NotificationResource::collection(
+                    $request->user()->notifications()->latest()->take(10)->get()
+                )->resolve()
+                : [],
+            'unreadNotificationsCount' => fn() => $request->user()?->unreadNotifications()->count() ?? 0,
             
         ]);
     }

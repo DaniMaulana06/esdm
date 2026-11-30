@@ -20,6 +20,8 @@ export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
+    notifications: AppNotification[];
+    unreadNotificationsCount: number;
     ziggy: {
         location: string;
         url: string;
@@ -28,6 +30,18 @@ export interface SharedData {
         routes: Record<string, string>;
     };
     [key: string]: unknown;
+}
+
+export interface AppNotification {
+    id: string;
+    title: string;
+    message: string;
+    catatan_dinas: string | null;
+    url: string | null;
+    type: string | null;
+    status: string | null;
+    read_at: string | null;
+    created_at: string;
 }
 
 export interface User {

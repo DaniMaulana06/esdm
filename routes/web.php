@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JustifikasiController;
 use App\Http\Controllers\KontrakController;
 use App\Http\Controllers\LaporanHarianController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SumurController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WelcomeController;
@@ -35,6 +36,10 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'email.verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
     Route::middleware('admin-or-pimpinan')->group(function () {
         Route::get('bku', [BkuController::class, 'index'])->name('bku.index');

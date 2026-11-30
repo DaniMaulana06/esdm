@@ -70,8 +70,16 @@ const navMain: NavGroup[] = [
         title: 'Laporan',
         icon: FileText,
         items: [
-            { title: 'Laporan Harian', href: '/laporan-harian', roles: ['admin', 'pimpinan', 'operator_bku'] },
-            { title: 'Justifikasi', href: '/justifikasi', roles: ['admin', 'pimpinan'] },
+            { 
+                title: 'Laporan Harian',
+                href: '/laporan-harian', 
+                roles: ['admin', 'pimpinan', 'operator_bku'] 
+            },
+            { 
+                title: 'Justifikasi', 
+                href: '/justifikasi', 
+                roles: ['admin', 'pimpinan', 'operator_bku'] 
+            },
         ],
     },
     {
