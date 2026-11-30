@@ -99,8 +99,8 @@ const goToPage = (page: number) => {
 const page = usePage<SharedData>();
 const user = computed(() => page.props.auth.user);
 
-const isStafEsdm = computed(() => {
-    return user.value?.role === 'staf_dinas';
+const isAdmin = computed(() => {
+    return user.value?.role === 'admin';
 });
 const flash = computed(() => page.props.flash as {
     success?: string; error?: string
@@ -161,7 +161,7 @@ const showAddDialog = ref(false)
 
                 <Button
                     class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-                    v-if="isStafEsdm" @click="showAddDialog = true">
+                    v-if="isAdmin" @click="showAddDialog = true">
                     <Plus :size="18" />
                     Tambah BKU Kontrak
                 </Button>
@@ -265,12 +265,12 @@ const showAddDialog = ref(false)
                             <td class="px-6 py-4">
                                 <div class="flex justify-center gap-2">
                                     <Link :href="route('bku-kontrak.edit', { bku_kontrak: bkuKontrak.id })"
-                                        v-if="isStafEsdm"
+                                        v-if="isAdmin"
                                         class="rounded-md bg-yellow-500 px-3 py-1.5 text-sm text-white hover:bg-yellow-600">
                                         <Pencil :size="16" :stroke-width="3" />
                                     </Link>
 
-                                    <Button @click="openDeleteDialog(bkuKontrak)" v-if="isStafEsdm"
+                                    <Button @click="openDeleteDialog(bkuKontrak)" v-if="isAdmin"
                                         class="rounded-md bg-red-600 px-3 py-2 text-sm text-white hover:bg-red-700">
                                         <Trash2 :size="16" :stroke-width="3" />
                                     </Button>

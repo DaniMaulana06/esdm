@@ -4,7 +4,6 @@ namespace App\Services;
 
 use app\Services\LaporanMonitoringService;
 use App\Models\Bku;
-use App\Models\BkuKontrak;
 use App\Models\LaporanHarian;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;

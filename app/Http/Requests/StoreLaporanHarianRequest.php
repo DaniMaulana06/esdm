@@ -8,7 +8,7 @@ class StoreLaporanHarianRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isOperatorBku() || $this->user()?->isStafEsdm();
+        return $this->user()?->isOperatorBku() || $this->user()?->isAdmin();
     }
 
     // public function rules(): array

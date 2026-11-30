@@ -100,7 +100,7 @@ const kontrakId = ref(
 
 const currentQuery = () => ({
     search: search.value || undefined,
-    bku_id: isStafEsdmOrAdmin.value && bkuId.value !== 'all'
+    bku_id: isAdminOrPimpinan.value && bkuId.value !== 'all'
         ? bkuId.value
         : undefined,
     kontrak_id: kontrakId.value !== 'all'
@@ -133,7 +133,7 @@ const goToPage = (page: number) => {
         route('sumur.index'),
         {
             search: search.value || undefined,
-            bku_id: isStafEsdmOrAdmin.value && bkuId.value !== 'all'
+            bku_id: isAdminOrPimpinan.value && bkuId.value !== 'all'
                 ? bkuId.value
                 : undefined,
             kontrak_id: kontrakId.value !== 'all'
@@ -153,12 +153,16 @@ const page = usePage<SharedData>();
 
 const user = computed(() => page.props.auth.user);
 
-const isStafEsdm = computed(() => {
-    return user.value?.role === 'staf_dinas';
+const isAdmin = computed(() => {
+    return user.value?.role === 'admin';
 });
 
-const isStafEsdmOrOperatorBku = computed(() => {
-    return (user.value?.role === 'staf_dinas' || (user.value?.role === 'operator_bku' && user.value?.bku_id != null));
+const isPimpinan = computed(() => {
+    return user.value?.role === 'pimpinan';
+});
+
+const isAdminOrOperatorBku = computed(() => {
+    return (user.value?.role === 'admin' || (user.value?.role === 'operator_bku' && user.value?.bku_id != null));
 });
 
 const flash = computed(() => page.props.flash as {
@@ -189,10 +193,8 @@ const closeFlash = () => {
     showFlash.value = false;
 };
 
-const isAdmin = computed(() => user.value?.role === 'admin');
-
-const isStafEsdmOrAdmin = computed(() => {
-    return isAdmin.value || isStafEsdm.value;
+const isAdminOrPimpinan = computed(() => {
+    return isAdmin.value || isPimpinan.value;
 });
 
 </script>
@@ -212,7 +214,7 @@ const isStafEsdmOrAdmin = computed(() => {
                         Kelola data Sumur Minyak.
                     </p>
                 </div>
-                <Button @click="showAddDialog = true" v-if="isStafEsdmOrOperatorBku"
+                <Button @click="showAddDialog = true" v-if="isAdminOrOperatorBku"
                     class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
                     <Plus class="h-4 w-4" :stroke-width="2.5" />
                     Tambah Sumur
@@ -256,7 +258,7 @@ const isStafEsdmOrAdmin = computed(() => {
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
 
                     <!-- Pencarian Nama Sumur -->
-                    <div :class="isStafEsdmOrAdmin ? 'lg:col-span-2' : 'lg:col-span-2'">
+                    <div :class="isAdminOrPimpinan ? 'lg:col-span-2' : 'lg:col-span-2'">
                         <Label for="search" class="mb-2 block text-sm font-medium">
                             Nama Sumur
                         </Label>
@@ -266,7 +268,7 @@ const isStafEsdmOrAdmin = computed(() => {
                     </div>
 
                     <!-- Filter BKU: Admin dan Staf Dinas -->
-                    <div v-if="isStafEsdmOrAdmin">
+                    <div v-if="isAdminOrPimpinan">
                         <Label for="bku" class="mb-2 block text-sm font-medium">
                             BKU
                         </Label>
@@ -420,12 +422,12 @@ const isStafEsdmOrAdmin = computed(() => {
                                             <MapPin color="#ffffff" :stroke-width="3" />
                                         </Button>
 
-                                        <Link :href="route('sumur.edit', { sumur: smr.id })" v-if="isStafEsdm"
+                                        <Link :href="route('sumur.edit', { sumur: smr.id })" v-if="isAdmin"
                                             class="rounded-md bg-yellow-500 px-3 py-1.5 text-sm text-white hover:bg-yellow-600">
                                             <Pencil :size="16" :stroke-width="3" />
                                         </Link>
 
-                                        <Button @click="openDeleteDialog(smr)" v-if="isStafEsdm"
+                                        <Button @click="openDeleteDialog(smr)" v-if="isAdmin"
                                             class="rounded-md bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700">
                                             <Trash2 :size="16" :stroke-width="3" />
                                         </Button>
@@ -444,8 +446,7 @@ const isStafEsdmOrAdmin = computed(() => {
             </div>
 
             <!-- Pagination -->
-            <div v-if="sumurs.last_page > 1"
-                class="grid grid-cols-1 items-center gap-4 px-3 py-3 sm:grid-cols-3">
+            <div v-if="sumurs.last_page > 1" class="grid grid-cols-1 items-center gap-4 px-3 py-3 sm:grid-cols-3">
 
                 <div class="whitespace-nowrap text-center text-sm text-muted-foreground sm:text-left">
                     Menampilkan
@@ -485,6 +486,6 @@ const isStafEsdmOrAdmin = computed(() => {
 
         <DeleteSumurDialog :open="showDeleteDialog" :sumur="sumurToDelete" @update:open="showDeleteDialog = $event"
             @deleted="sumurToDelete = null" />
-        <AddSumurDialog v-if="isStafEsdmOrOperatorBku" v-model:open="showAddDialog" :bku-kontraks="bkuKontraks" />
+        <AddSumurDialog v-if="isAdminOrOperatorBku" v-model:open="showAddDialog" :bku-kontraks="bkuKontraks" />
     </AppLayout>
 </template>

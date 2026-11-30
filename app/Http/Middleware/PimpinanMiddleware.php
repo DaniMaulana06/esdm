@@ -6,7 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class StafOrOperatorBku
+class PimpinanMiddleware
 {
     /**
      * Handle an incoming request.
@@ -15,10 +15,10 @@ class StafOrOperatorBku
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->user() || !in_array($request->user()->role, ['operator_bku', 'staf_dinas'], true)) {
+        if (!$request->user() || !$request->user()->isPimpinan()) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        } else {
+            return $next($request);
         }
-
-        return $next($request);
     }
 }

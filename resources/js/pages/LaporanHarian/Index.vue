@@ -330,11 +330,11 @@ const user = computed(() => page.props.auth.user);
 
 const isOperatorBku = computed(() => user.value?.role === 'operator_bku');
 
-const isStafEsdmOrAdmin = computed(() =>
-    ['admin', 'staf_dinas'].includes(user.value?.role),
+const isAdminOrPimpinan = computed(() =>
+    ['admin', 'pimpinan'].includes(user.value?.role),
 );
 
-const isStafEsdm = computed(() => user.value?.role === 'staf_dinas');
+const isAdmin = computed(() => user.value?.role === 'admin');
 
 const flash = computed(
     () =>
@@ -360,7 +360,7 @@ const closeFlash = () => {
 
 // Meta pagination yang dipakai: tergantung tabel yang aktif
 const pager = computed(() =>
-    isStafEsdmOrAdmin.value ? props.groups : props.laporanHarians,
+    isAdminOrPimpinan.value ? props.groups : props.laporanHarians,
 );
 
 /* ------------------------------------------------------------------ */
@@ -427,7 +427,7 @@ const openJustifikasi = (laporan: LaporanHarian) => {
             <div class="mb-4 rounded-lg border bg-card p-4 shadow-sm">
                 <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                     <!-- Search -->
-                    <div v-if="isStafEsdmOrAdmin" class="lg:col-span-2">
+                    <div v-if="isAdminOrPimpinan" class="lg:col-span-2">
                         <Label for="search" class="mb-2 block text-sm font-medium">
                             Cari
                         </Label>
@@ -437,7 +437,7 @@ const openJustifikasi = (laporan: LaporanHarian) => {
                     </div>
 
                     <!-- BKU -->
-                    <div v-if="isStafEsdmOrAdmin">
+                    <div v-if="isAdminOrPimpinan">
                         <Label for="bku" class="mb-2 block text-sm font-medium">
                             BKU
                         </Label>
@@ -528,14 +528,14 @@ const openJustifikasi = (laporan: LaporanHarian) => {
             </div>
 
             <!-- TOMBOL BUKA/TUTUP SEMUA -->
-            <div v-if="isStafEsdmOrAdmin && groups && groups.data.length > 0" class="mb-2 flex justify-end">
+            <div v-if="isAdminOrPimpinan && groups && groups.data.length > 0" class="mb-2 flex justify-end">
                 <Button type="button" variant="outline" size="sm" @click="toggleAll">
                     {{ allExpanded ? 'Tutup semua' : 'Buka semua' }}
                 </Button>
             </div>
 
             <!-- TABEL TERKELOMPOK (admin & staf dinas) -->
-            <div v-if="isStafEsdmOrAdmin && groups" class="overflow-hidden rounded-lg border bg-white shadow-sm">
+            <div v-if="isAdminOrPimpinan && groups" class="overflow-hidden rounded-lg border bg-white shadow-sm">
                 <table class="w-full">
                     <thead class="bg-gray-50">
                         <tr>
@@ -660,7 +660,7 @@ const openJustifikasi = (laporan: LaporanHarian) => {
 
                                     <td class="px-6 py-3">
                                         <div class="flex justify-center gap-2">
-                                            <Button v-if="isStafEsdm" variant="outline" as-child
+                                            <Button v-if="isAdmin" variant="outline" as-child
                                                 class="rounded-md bg-yellow-500 px-3 py-1.5 text-sm text-white hover:bg-yellow-600">
                                                 <Link :href="route(
                                                     'laporan-harian.edit',
@@ -700,7 +700,7 @@ const openJustifikasi = (laporan: LaporanHarian) => {
             </div>
 
             <!-- TABEL BIASA (operator BKU) -->
-            <div v-if="!isStafEsdmOrAdmin && laporanHarians"
+            <div v-if="!isAdminOrPimpinan && laporanHarians"
                 class="overflow-hidden rounded-lg border bg-white shadow-sm">
                 <table class="w-full">
                     <thead class="bg-gray-50">

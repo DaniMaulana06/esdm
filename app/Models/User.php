@@ -33,16 +33,13 @@ class User extends Authenticatable
         return $this->belongsTo(Bku::class, 'bku_id');
     }
 
-    /**
-     * Check if user is ESDM Staff.
-     */
-    public function isStafEsdm(): bool
-    {
-        return $this->role === 'staf_dinas';
-    }
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+    public function isPimpinan(): bool
+    {
+        return $this->role === 'pimpinan';
     }
 
     /**
@@ -53,13 +50,13 @@ class User extends Authenticatable
         return $this->role === 'operator_bku';
     }
 
-    public function isStafEsdmOrAdmin(): bool
+    public function isAdminOrPimpinan(): bool
     {
-        return in_array($this->role, ['admin', 'staf_dinas'], true);
+        return in_array($this->role, ['admin', 'pimpinan'], true);
     }
-    public function isStafEsdmOrBku(): bool
+    public function isAdminOrBku(): bool
     {
-        return in_array($this->role, ['operator_bku', 'staf_dinas'], true);
+        return in_array($this->role, ['operator_bku', 'admin'], true);
     }
 
     /**

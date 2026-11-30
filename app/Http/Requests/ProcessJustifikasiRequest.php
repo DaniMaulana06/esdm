@@ -9,7 +9,7 @@ class ProcessJustifikasiRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isStafEsdm() ?? false;
+        return $this->user()?->isAdmin() ?? false;
     }
 
     public function rules(): array
@@ -21,7 +21,7 @@ class ProcessJustifikasiRequest extends FormRequest
             ],
 
             'catatan_dinas' => [
-                'required',
+                'nullable',
                 'string',
                 'max:1000',
             ],
@@ -36,9 +36,6 @@ class ProcessJustifikasiRequest extends FormRequest
 
             'status.in' =>
                 'Status pengajuan tidak valid.',
-
-            'catatan_dinas.required' =>
-                'Catatan wajib diisi.',
 
             'catatan_dinas.max' =>
                 'Catatan dinas maksimal 1000 karakter.',

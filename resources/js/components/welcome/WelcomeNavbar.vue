@@ -14,7 +14,7 @@ withDefaults(defineProps<{ authenticated?: boolean }>(), { authenticated: false 
                 <div>
                     <h1 class="text-xl font-bold tracking-tight text-slate-800 dark:text-white">Dinas ESDM <span
                             class="text-amber-500">Sumsel</span></h1>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Portal Sumur Minyak Rakyat Provinsi Sumsel
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Portal Sumur Minyak Masyarakat Provinsi Sumsel
                     </p>
                 </div>
             </div>

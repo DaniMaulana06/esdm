@@ -16,7 +16,7 @@ class StafEsdm
     public function handle(Request $request, Closure $next): Response
     {
         
-        if (!$request->user() || !$request->user()->isStafEsdm()){
+        if (!$request->user() || !$request->user()->isAdmin()){
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         } else {
             return $next($request);

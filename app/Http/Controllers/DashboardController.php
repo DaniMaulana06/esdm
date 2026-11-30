@@ -502,9 +502,6 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
-        // PDF hanya boleh diakses admin
-        abort_unless($user->isStafEsdmOrAdmin(), 403);
-
         $filters = $request->validated();
 
         $pdf = $pdfService->generate(

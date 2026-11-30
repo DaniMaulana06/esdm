@@ -176,6 +176,7 @@ const submit = () => {
                     <div>
                         <Label for="alasan_revisi" class="mb-2 block text-sm font-medium text-gray-700">
                             Alasan Revisi
+                            <span class="text-red-500">*</span>
                         </Label>
 
                         <Textarea id="alasan_revisi" v-model="form.alasan_revisi" rows="4" maxlength="1000"

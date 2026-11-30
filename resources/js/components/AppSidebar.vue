@@ -38,31 +38,47 @@ const navMain: NavGroup[] = [
         title: 'Dashboard',
         href: '/dashboard',
         icon: Home,
-        roles: ['admin', 'staf_dinas', 'operator_bku'],
+        roles: ['admin', 'pimpinan', 'operator_bku'],
     },
     {
         title: 'Data Master',
         icon: Folder,
         items: [
-            { title: 'BKU', href: '/bku', roles: ['admin', 'staf_dinas'] },
-            { title: 'Sumur', href: '/sumur', roles: ['admin', 'staf_dinas', 'operator_bku'] },
-            { title: 'Kontrak K3S', href: '/kontrak', roles: ['admin', 'staf_dinas'] },
-            { title: 'BKU Kontrak', href: '/bku-kontrak', roles: ['admin', 'staf_dinas'] },
+            {
+                title: 'BKU',
+                href: '/bku',
+                roles: ['admin', 'pimpinan']
+            },
+            {
+                title: 'Kontrak K3S',
+                href: '/kontrak',
+                roles: ['admin', 'pimpinan']
+            },
+            {
+                title: 'BKU Kontrak',
+                href: '/bku-kontrak',
+                roles: ['admin', 'pimpinan']
+            },
+            {
+                title: 'Sumur',
+                href: '/sumur',
+                roles: ['admin', 'pimpinan', 'operator_bku']
+            },
         ],
     },
     {
         title: 'Laporan',
         icon: FileText,
         items: [
-            { title: 'Laporan Harian', href: '/laporan-harian', roles: ['admin', 'staf_dinas', 'operator_bku'] },
-            { title: 'Justifikasi', href: '/justifikasi', roles: ['admin', 'staf_dinas'] },
+            { title: 'Laporan Harian', href: '/laporan-harian', roles: ['admin', 'pimpinan', 'operator_bku'] },
+            { title: 'Justifikasi', href: '/justifikasi', roles: ['admin', 'pimpinan'] },
         ],
     },
     {
         title: 'Manajemen User',
         href: '/users',
         icon: UserRoundCog,
-        roles: ['admin'],
+        roles: ['staf_dinas'],
     },
 ];
 
@@ -95,7 +111,7 @@ const visibleMenuItems = computed(() => {
             <NavCollapsible :items="visibleMenuItems" />
         </SidebarContent>
 
-        <Separator/>
+        <Separator />
         <SidebarFooter>
             <NavUser />
         </SidebarFooter>

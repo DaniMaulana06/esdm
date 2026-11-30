@@ -24,8 +24,8 @@ const props = defineProps<DashboardProps>();
 const page = usePage<SharedData>();
 const user = computed(() => page.props.auth.user);
 
-const isStafEsdmOrAdmin = computed(() => {
-    return user.value?.role === 'staf_dinas' || user.value?.role === 'admin';
+const isAdminOrPimpinan = computed(() => {
+    return user.value?.role === 'pimpinan' || user.value?.role === 'admin';
 });
 
 const isBku = computed(() => {
@@ -75,7 +75,7 @@ const printDashboard = () => {
         <div class="py-6">
             <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
                 <!-- Header -->
-                <DashboardHeader :show-print="isStafEsdmOrAdmin" @print="printDashboard" />
+                <DashboardHeader :show-print="true" @print="printDashboard" />
 
                 <!-- KPI Admin or Staf -->
                 <DashboardKpiAdmin v-if="!isBku" :stats="stats" />
@@ -108,10 +108,10 @@ const printDashboard = () => {
                 />
 
                 <!-- Disiplin Pelaporan (Terlambat & Tidak Melapor) -->
-                <DashboardReportingDisciplineCard :items="disiplinPelaporan" v-if="isStafEsdmOrAdmin"/>
+                <DashboardReportingDisciplineCard :items="disiplinPelaporan" v-if="isAdminOrPimpinan"/>
 
                 <!-- Produksi per BKU + Status -->
-                <div v-if="isStafEsdmOrAdmin" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <div v-if="isAdminOrPimpinan" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <DashboardProductionByBkuCard :items="productionByBku" />
                     <DashboardReportingStatusCard :status="reportingStatus" />
                 </div>
@@ -126,13 +126,13 @@ const printDashboard = () => {
                 <DashboardProductionLiftingTableCard :items="productionLiftingChart" />
 
                 <!-- BKU Belum Lengkap -->
-                <DashboardMissingReportsCard v-if="isStafEsdmOrAdmin" :items="missingReports" />
+                <DashboardMissingReportsCard v-if="isAdminOrPimpinan" :items="missingReports" />
 
                 <!-- Riwayat BKU Belum Melaporkan -->
-                <DashboardMissingReportHistoryCard v-if="isStafEsdmOrAdmin" :items="bkuBelumLapor" />
+                <DashboardMissingReportHistoryCard v-if="isAdminOrPimpinan" :items="bkuBelumLapor" />
 
                 <!-- Laporan Terbaru -->
-                <DashboardLatestReportsCard v-if="isStafEsdmOrAdmin" :items="latestReports" />
+                <DashboardLatestReportsCard v-if="isAdminOrPimpinan" :items="latestReports" />
             </div>
         </div>
     </AppLayout>

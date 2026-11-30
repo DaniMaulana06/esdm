@@ -155,11 +155,11 @@ const openProcessDialog = (
 const handleProcess = (
     status: 'approved' | 'rejected',
 ) => {
-    if (!catatanDinas.value.trim()) {
-        catatanError.value = 'Catatan wajib diisi.';
-        return;
-    }
-    catatanError.value = '';
+    // if (!catatanDinas.value.trim()) {
+    //     catatanError.value = 'Catatan wajib diisi.';
+    //     return;
+    // }
+    // catatanError.value = '';
     processStatus.value = status;
     processJustifikasi();
 };
@@ -301,8 +301,8 @@ const page = usePage<SharedData>();
 
 const user = computed(() => page.props.auth.user);
 
-const isStafEsdm = computed(() => {
-    return user.value?.role === 'staf_dinas';
+const isAdmin = computed(() => {
+    return user.value?.role === 'admin';
 });
 </script>
 
@@ -547,7 +547,7 @@ const isStafEsdm = computed(() => {
                                             }}
 
                                         </td>
-                                        <td class="px-6 py-4 text-right" v-if="isStafEsdm">
+                                        <td class="px-6 py-4 text-right" v-if="isAdmin">
                                             <div v-if="
                                                 justifikasi.status ===
                                                 'pending'
@@ -720,7 +720,6 @@ const isStafEsdm = computed(() => {
                     <div>
                         <label class="mb-2 block text-sm font-medium text-gray-700">
                             Catatan Dinas
-                            <span class="text-red-500">*</span>
                         </label>
 
                         <Textarea v-model="catatanDinas" rows="4" placeholder="Tambahkan catatan..."

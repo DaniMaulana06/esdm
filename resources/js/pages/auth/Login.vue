@@ -48,7 +48,7 @@ defineProps<{
             <div class="absolute inset-0 bg-black/40" />
             <div class="absolute bottom-10 left-10 right-10 text-white">
                 <h2 class="text-3xl font-bold">
-                    Sistem Pelaporan Produksi Minyak Bumi dari Sumur Minyak Rakyat Provinsi Sumatera Selatan
+                    Sistem Pelaporan Produksi Minyak Bumi dari Sumur Minyak Masyarakat Provinsi Sumatera Selatan
                 </h2>
                 <p class="mt-3 text-sm text-white/90">
                     <a href="https://desdm.sumselprov.go.id/">  

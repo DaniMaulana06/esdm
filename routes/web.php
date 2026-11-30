@@ -36,30 +36,26 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'email.verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::middleware('admin')->group(function () {
-        Route::resource('users', UserController::class)->except(['show']);
-    });
-
-    Route::middleware('admin-or-staf')->group(function () {
+    Route::middleware('admin-or-pimpinan')->group(function () {
         Route::get('bku', [BkuController::class, 'index'])->name('bku.index');
         Route::get('kontrak', [KontrakController::class, 'index'])->name('kontrak.index');
         Route::get('bku-kontrak', [BkuKontrakController::class, 'index'])->name('bku-kontrak.index');
         Route::get('sumur', [SumurController::class, 'index'])->name('sumur.index');
         Route::get('laporan-harian', [LaporanHarianController::class, 'index'])->name('laporan-harian.index');
 
-        Route::get('/dashboard/pdf', [DashboardController::class, 'exportPdf'])
-            ->name('dashboard.pdf')
-            ->middleware('auth');
     });
+    Route::get('/dashboard/pdf', [DashboardController::class, 'exportPdf'])
+        ->name('dashboard.pdf')
+        ->middleware('auth');
 
     Route::get('sumur', [SumurController::class, 'index'])->name('sumur.index');
 
-    Route::middleware('staf-or-operator-bku')->group(function () {
+    Route::middleware('admin-or-operator-bku')->group(function () {
         Route::get('sumur/create', [SumurController::class, 'create'])->name('sumur.create');
         Route::post('sumur', [SumurController::class, 'store'])->name('sumur.store');
     });
 
-    Route::middleware('staf_esdm')->group(function () {
+    Route::middleware('admin')->group(function () {
         Route::resource('bku', BkuController::class)->except(['show', 'index']);
         Route::resource('kontrak', KontrakController::class)->except(['show', 'index']);
         Route::resource('bku-kontrak', BkuKontrakController::class)->except(['show', 'index']);
@@ -73,6 +69,7 @@ Route::middleware(['auth', 'email.verified'])->group(function () {
 
         Route::put('justifikasi/{justifikasi}/process', [JustifikasiController::class, 'process'])->name('justifikasi.process');
 
+        Route::resource('users', UserController::class)->except(['show']);
     });
 
     Route::get('justifikasi', [JustifikasiController::class, 'index'])->name('justifikasi.index');
