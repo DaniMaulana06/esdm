@@ -9,13 +9,8 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { Save } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { route } from 'ziggy-js';
-
-interface Bku {
-    id: number;
-    nama: string;
-}
 
 interface User {
     id: number;
@@ -25,12 +20,34 @@ interface User {
     bku_id: number | null;
 }
 
+interface Role {
+    value: string;
+    label: string;
+}
+
+interface Bku {
+    id: number;
+    nama: string;
+}
+
 interface Props {
     user: User;
     bkus: Bku[];
+    roles: Role[];
 }
 
 const props = defineProps<Props>();
+
+const form = useForm({
+    name: props.user.name,
+    email: props.user.email,
+    role: props.user.role,
+    bku_id: props.user.bku_id
+        ? String(props.user.bku_id)
+        : '',
+    password: '',
+    password_confirmation: '',
+});
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -45,18 +62,18 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-const form = useForm({
-    name: props.user.name,
-    email: props.user.email,
-    role: props.user.role,
-    bku_id: props.user.bku_id ? String(props.user.bku_id) : '',
-    password: '',
-    password_confirmation: '',
-});
-
 const isOperatorBku = computed(() => {
     return form.role === 'operator_bku';
 });
+
+watch(
+    () => form.role,
+    (newRole, oldRole) => {
+        if (oldRole && newRole !== 'operator_bku') {
+            form.bku_id = '';
+        }
+    }
+);
 
 const submit = () => {
     form.put(
@@ -132,16 +149,8 @@ const submit = () => {
                                     </SelectTrigger>
 
                                     <SelectContent>
-                                        <SelectItem value="admin">
-                                            Admin
-                                        </SelectItem>
-
-                                        <SelectItem value="staf_dinas">
-                                            Staf Dinas
-                                        </SelectItem>
-
-                                        <SelectItem value="operator_bku">
-                                            Operator BKU
+                                        <SelectItem v-for="role in props.roles" :key="role.value" :value="role.value">
+                                            {{ role.label }}
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
@@ -153,9 +162,7 @@ const submit = () => {
 
                             <!-- BKU -->
                             <div v-if="isOperatorBku" class="space-y-2">
-                                <Label for="bku_id" class="text-sm font-medium">
-                                    BKU
-                                </Label>
+                                <Label for="bku_id">BKU</Label>
 
                                 <Select v-model="form.bku_id">
                                     <SelectTrigger id="bku_id" class="h-10 w-full">
@@ -163,9 +170,11 @@ const submit = () => {
                                     </SelectTrigger>
 
                                     <SelectContent>
-                                        <SelectItem v-for="bku in props.bkus" :key="bku.id" :value="String(bku.id)">
-                                            {{ bku.nama }}
-                                        </SelectItem>
+                                        <SelectGroup>
+                                            <SelectItem v-for="bku in props.bkus" :key="bku.id" :value="String(bku.id)">
+                                                {{ bku.nama }}
+                                            </SelectItem>
+                                        </SelectGroup>
                                     </SelectContent>
                                 </Select>
 
@@ -176,12 +185,10 @@ const submit = () => {
 
                             <!-- Password -->
                             <div class="space-y-2">
-                                <Label for="password" class="text-sm font-medium">
-                                    Password Baru
-                                </Label>
+                                <Label for="password">Password Baru</Label>
 
                                 <Input id="password" v-model="form.password" type="password"
-                                    placeholder="Kosongkan jika tidak ingin mengubah" class="h-10 w-full" />
+                                    placeholder="Kosongkan jika tidak ingin mengubah password" />
 
                                 <p v-if="form.errors.password" class="text-sm text-red-600">
                                     {{ form.errors.password }}
@@ -190,12 +197,10 @@ const submit = () => {
 
                             <!-- Konfirmasi Password -->
                             <div class="space-y-2">
-                                <Label for="password_confirmation" class="text-sm font-medium">
-                                    Konfirmasi Password Baru
-                                </Label>
+                                <Label for="password_confirmation">Konfirmasi Password Baru</Label>
 
                                 <Input id="password_confirmation" v-model="form.password_confirmation" type="password"
-                                    placeholder="Ulangi password baru" class="h-10 w-full" />
+                                    placeholder="Ulangi password baru" />
                             </div>
 
                             <!-- Button -->
@@ -207,11 +212,7 @@ const submit = () => {
 
                                 <Button type="submit" :disabled="form.processing"
                                     class="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-medium text-gray-900 transition hover:bg-yellow-600 disabled:cursor-not-allowed disabled:opacity-50">
-                                    <Save
-                                        v-if="!form.processing"
-                                        :size="17"
-                                        :stroke-width="2.5"
-                                    />
+                                    <Save v-if="!form.processing" :size="17" :stroke-width="2.5" />
                                     {{
                                         form.processing
                                             ? 'Menyimpan...'

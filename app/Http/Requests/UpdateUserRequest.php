@@ -2,27 +2,21 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Enums\RoleUser;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateUserRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return $this->user()?->role === 'admin';
+        return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
+        $user = $this->route('user');
+
         return [
             'name' => [
                 'required',
@@ -34,22 +28,20 @@ class UpdateUserRequest extends FormRequest
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($this->user),
+                Rule::unique('users', 'email')->ignore($user->id),
             ],
 
             'role' => [
                 'required',
-                Rule::in([
-                    'admin',
-                    'staf_dinas',
-                    'operator_bku',
-                ]),
+                Rule::enum(RoleUser::class),
             ],
 
             'bku_id' => [
+                Rule::requiredIf(
+                    $this->input('role') === RoleUser::OPERATOR_BKU->value
+                ),
                 'nullable',
                 'exists:bku,id',
-                'required_if:role,operator_bku',
             ],
 
             'password' => [
@@ -65,15 +57,16 @@ class UpdateUserRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama wajib diisi.',
+            'name.max' => 'Nama maksimal 255 karakter.',
 
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email sudah digunakan oleh user lain.',
+            'email.unique' => 'Email sudah digunakan.',
 
             'role.required' => 'Role wajib dipilih.',
-            'role.in' => 'Role yang dipilih tidak valid.',
+            'role.enum' => 'Role yang dipilih tidak valid.',
 
-            'bku_id.required_if' => 'BKU wajib dipilih untuk operator BKU.',
+            'bku_id.required' => 'BKU wajib dipilih untuk Operator BKU.',
             'bku_id.exists' => 'BKU yang dipilih tidak ditemukan.',
 
             'password.min' => 'Password minimal 8 karakter.',

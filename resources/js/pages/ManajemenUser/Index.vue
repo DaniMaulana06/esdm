@@ -61,8 +61,8 @@ const formatRole = (role: string) => {
         case 'admin':
             return 'Admin';
 
-        case 'staf_dinas':
-            return 'Staf Dinas';
+        case 'pimpinan':
+            return 'Pimpinan';
 
         case 'operator_bku':
             return 'Operator BKU';

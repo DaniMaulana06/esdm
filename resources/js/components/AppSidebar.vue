@@ -86,7 +86,7 @@ const navMain: NavGroup[] = [
         title: 'Manajemen User',
         href: '/users',
         icon: UserRoundCog,
-        roles: ['staf_dinas'],
+        roles: ['admin'],
     },
 ];
 

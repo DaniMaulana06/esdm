@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\RoleUser;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -13,7 +14,7 @@ class StoreUserRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -39,17 +40,15 @@ class StoreUserRequest extends FormRequest
 
             'role' => [
                 'required',
-                Rule::in([
-                    'admin',
-                    'staf_dinas',
-                    'operator_bku',
-                ]),
+                Rule::enum(RoleUser::class),
             ],
 
             'bku_id' => [
+                Rule::requiredIf(
+                    $this->input('role') === RoleUser::OPERATOR_BKU->value
+                ),
                 'nullable',
                 'exists:bku,id',
-                'required_if:role,operator_bku',
             ],
 
             'password' => [
@@ -73,7 +72,7 @@ class StoreUserRequest extends FormRequest
             'role.required' => 'Role wajib dipilih.',
             'role.in' => 'Role yang dipilih tidak valid.',
 
-            'bku_id.required_if' => 'BKU wajib dipilih untuk operator BKU.',
+            'bku_id.required' => 'BKU wajib dipilih untuk operator BKU.',
             'bku_id.exists' => 'BKU yang dipilih tidak ditemukan.',
 
             'password.required' => 'Password wajib diisi.',

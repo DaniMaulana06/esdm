@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\RoleUser;
+use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Models\Bku;
 use App\Models\User;
@@ -24,6 +26,7 @@ class UserController extends Controller
 
         return Inertia::render('ManajemenUser/Index', [
             'users' => $users,
+            'roles' => RoleUser::values(),
         ]);
     }
 
@@ -32,27 +35,28 @@ class UserController extends Controller
      */
     public function create(): Response
     {
-        $bkus = Bku::orderBy('nama')->get([
-            'id',
-            'nama',
-        ]);
-
         return Inertia::render('ManajemenUser/Create', [
-            'bkus' => $bkus,
+            'bkus' => Bku::select('id', 'nama')->get(),
+            'roles' => collect(RoleUser::cases())->map(fn($role) => [
+                'value' => $role->value,
+                'label' => $role->label(),
+            ]),
         ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreUserRequest $request): RedirectResponse
     {
+        $validated = $request->validated();
+
         User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'role' => $request->role,
-            'bku_id' => $request->bku_id,
-            'password' => Hash::make($request->password),
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'bku_id' => $validated['bku_id'] ?? null,
+            'password' => Hash::make($validated['password']),
         ]);
 
         return redirect()
@@ -81,6 +85,10 @@ class UserController extends Controller
         return Inertia::render('ManajemenUser/Edit', [
             'user' => $user,
             'bkus' => $bkus,
+            'roles' => collect(RoleUser::cases())->map(fn($role) => [
+                'value' => $role->value,
+                'label' => $role->label(),
+            ])->values(),
         ]);
     }
 
@@ -89,18 +97,20 @@ class UserController extends Controller
      */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
+        $validated = $request->validated();
+
         $data = [
-            'name' => $request->name,
-            'email' => $request->email,
-            'role' => $request->role,
-            'bku_id' => $request->role === 'operator_bku'
-                ? $request->bku_id
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'bku_id' => $validated['role'] === RoleUser::OPERATOR_BKU->value
+                ? $validated['bku_id']
                 : null,
         ];
 
         // Password hanya diubah jika diisi
-        if ($request->filled('password')) {
-            $data['password'] = Hash::make($request->password);
+        if (!empty($validated['password'])) {
+            $data['password'] = Hash::make($validated['password']);
         }
 
         $user->update($data);

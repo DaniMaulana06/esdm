@@ -7,12 +7,19 @@ import CardHeader from '@/components/ui/card/CardHeader.vue';
 import CardTitle from '@/components/ui/card/CardTitle.vue';
 import Input from '@/components/ui/input/Input.vue';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { Save } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { route } from 'ziggy-js';
 
 interface Bku {
@@ -20,8 +27,14 @@ interface Bku {
     nama: string;
 }
 
+interface Role {
+    value: string;
+    label: string;
+}
+
 interface Props {
     bkus: Bku[];
+    roles: Role[];
 }
 
 const props = defineProps<Props>();
@@ -50,12 +63,21 @@ const isOperatorBku = computed(() => {
     return form.role === 'operator_bku';
 });
 
+watch(
+    () => form.role,
+    (newRole) => {
+        if (newRole !== 'operator_bku') {
+            form.bku_id = '';
+        }
+    }
+);
+
 const submit = () => {
     form.post(route('users.store'));
 };
 </script>
-
 <template>
+
     <Head title="Tambah User" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
@@ -83,13 +105,8 @@ const submit = () => {
                                     Nama
                                 </Label>
 
-                                <Input
-                                    id="name"
-                                    v-model="form.name"
-                                    type="text"
-                                    placeholder="Masukkan nama"
-                                    class="h-10 w-full"
-                                />
+                                <Input id="name" v-model="form.name" type="text" placeholder="Masukkan nama"
+                                    class="h-10 w-full" />
 
                                 <p v-if="form.errors.name" class="text-sm text-red-600">
                                     {{ form.errors.name }}
@@ -102,13 +119,8 @@ const submit = () => {
                                     Email
                                 </Label>
 
-                                <Input
-                                    id="email"
-                                    v-model="form.email"
-                                    type="email"
-                                    placeholder="contoh@email.com"
-                                    class="h-10 w-full"
-                                />
+                                <Input id="email" v-model="form.email" type="email" placeholder="contoh@email.com"
+                                    class="h-10 w-full" />
 
                                 <p v-if="form.errors.email" class="text-sm text-red-600">
                                     {{ form.errors.email }}
@@ -128,16 +140,9 @@ const submit = () => {
 
                                     <SelectContent class="w-[--reka-select-trigger-width]">
                                         <SelectGroup>
-                                            <SelectItem value="admin">
-                                                Admin
-                                            </SelectItem>
-
-                                            <SelectItem value="staf_dinas">
-                                                Staf Dinas
-                                            </SelectItem>
-
-                                            <SelectItem value="operator_bku">
-                                                Operator BKU
+                                            <SelectItem v-for="role in props.roles" :key="role.value"
+                                                :value="role.value">
+                                                {{ role.label }}
                                             </SelectItem>
                                         </SelectGroup>
                                     </SelectContent>
@@ -161,11 +166,7 @@ const submit = () => {
 
                                     <SelectContent class="w-[--reka-select-trigger-width]">
                                         <SelectGroup>
-                                            <SelectItem
-                                                v-for="bku in props.bkus"
-                                                :key="bku.id"
-                                                :value="String(bku.id)"
-                                            >
+                                            <SelectItem v-for="bku in props.bkus" :key="bku.id" :value="String(bku.id)">
                                                 {{ bku.nama }}
                                             </SelectItem>
                                         </SelectGroup>
@@ -183,13 +184,8 @@ const submit = () => {
                                     Password
                                 </Label>
 
-                                <Input
-                                    id="password"
-                                    v-model="form.password"
-                                    type="password"
-                                    placeholder="Minimal 8 karakter"
-                                    class="h-10 w-full"
-                                />
+                                <Input id="password" v-model="form.password" type="password"
+                                    placeholder="Minimal 8 karakter" class="h-10 w-full" />
 
                                 <p v-if="form.errors.password" class="text-sm text-red-600">
                                     {{ form.errors.password }}
@@ -202,35 +198,21 @@ const submit = () => {
                                     Konfirmasi Password
                                 </Label>
 
-                                <Input
-                                    id="password_confirmation"
-                                    v-model="form.password_confirmation"
-                                    type="password"
-                                    placeholder="Ulangi password"
-                                    class="h-10 w-full"
-                                />
+                                <Input id="password_confirmation" v-model="form.password_confirmation" type="password"
+                                    placeholder="Ulangi password" class="h-10 w-full" />
                             </div>
 
                             <!-- Button -->
                             <div class="flex items-center justify-end gap-3 border-t pt-6">
 
-                                <Link
-                                    :href="route('users.index')"
-                                    class="rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-                                >
+                                <Link :href="route('users.index')"
+                                    class="rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
                                     Batal
                                 </Link>
 
-                                <Button
-                                    type="submit"
-                                    :disabled="form.processing"
-                                    class="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-medium text-gray-900 transition hover:bg-yellow-600 disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    <Save
-                                        v-if="!form.processing"
-                                        :size="17"
-                                        :stroke-width="2.5"
-                                    />
+                                <Button type="submit" :disabled="form.processing"
+                                    class="rounded-lg bg-yellow-500 px-4 py-2 text-sm font-medium text-gray-900 transition hover:bg-yellow-600 disabled:cursor-not-allowed disabled:opacity-50">
+                                    <Save v-if="!form.processing" :size="17" :stroke-width="2.5" />
 
                                     {{
                                         form.processing
