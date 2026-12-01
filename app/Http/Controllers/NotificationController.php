@@ -18,6 +18,8 @@ class NotificationController extends Controller
     {
         $notifications = $request->user()
             ->notifications()
+            ->reorder()
+            ->orderByRaw('read_at IS NULL DESC')
             ->latest()
             ->take(self::LIMIT)
             ->get();

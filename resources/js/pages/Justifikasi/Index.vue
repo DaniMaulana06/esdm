@@ -160,6 +160,10 @@ const handleProcess = (
     //     return;
     // }
     // catatanError.value = '';
+    if (status === 'rejected' && !catatanDinas.value.trim()) {
+        catatanError.value = 'Catatan wajib diisi saat menolak.';
+        return;
+    }
     processStatus.value = status;
     processJustifikasi();
 };

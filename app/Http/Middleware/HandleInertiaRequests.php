@@ -55,7 +55,12 @@ class HandleInertiaRequests extends Middleware
             ],
             'notifications' => fn() => $request->user()
                 ? NotificationResource::collection(
-                    $request->user()->notifications()->latest()->take(10)->get()
+                    $request->user()->notifications()
+                        ->reorder()
+                        ->orderByRaw('read_at IS NULL DESC')
+                        ->latest()
+                        ->take(10)
+                        ->get()
                 )->resolve()
                 : [],
             'unreadNotificationsCount' => fn() => $request->user()?->unreadNotifications()->count() ?? 0,

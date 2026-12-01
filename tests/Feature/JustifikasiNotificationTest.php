@@ -366,7 +366,32 @@ test('shared props Inertia memuat notifikasi dan jumlah belum dibaca', function 
         ->assertInertia(fn (Assert $page) => $page
             ->where('unreadNotificationsCount', 1)
             ->has('notifications', 2)
-            ->where('notifications.0.title', 'Notifikasi Kedua')
-            ->where('notifications.0.catatan_dinas', 'Catatan dari dinas.')
+            ->where('notifications.0.title', 'Notifikasi Pertama')
+            ->where('notifications.1.title', 'Notifikasi Kedua')
+            ->where('notifications.1.catatan_dinas', 'Catatan dari dinas.')
         );
+});
+
+test('notifikasi belum dibaca ditampilkan lebih dulu meskipun lebih lama', function () {
+    $data = siapkanDataNotifikasi();
+
+    buatNotifikasiUji(
+        $data['admin'],
+        ['title' => 'Belum Dibaca (lebih lama)'],
+        createdAt: Carbon::parse('2026-11-01 08:00:00'),
+    );
+
+    buatNotifikasiUji(
+        $data['admin'],
+        ['title' => 'Sudah Dibaca (lebih baru)'],
+        readAt: now()->toDateTimeString(),
+        createdAt: Carbon::parse('2026-11-02 08:00:00'),
+    );
+
+    $this->actingAs($data['admin'])
+        ->get(route('notifications.index'), ['Accept' => 'application/json'])
+        ->assertOk()
+        ->assertJsonPath('notifications.0.title', 'Belum Dibaca (lebih lama)')
+        ->assertJsonPath('notifications.1.title', 'Sudah Dibaca (lebih baru)')
+        ->assertJsonPath('unread_count', 1);
 });

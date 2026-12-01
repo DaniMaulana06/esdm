@@ -12,8 +12,8 @@ use Illuminate\Support\Collection;
  * Menghitung disiplin pelaporan harian per BKU pada rentang tanggal dashboard.
  *
  * Aturan perhitungan:
- * - Hanya hari kerja (Senin–Jumat) yang dinilai, sama seperti aturan monitoring
- *   laporan yang sudah ada.
+ * - Semua hari (termasuk Sabtu dan Minggu) dinilai, sama seperti aturan
+ *   monitoring laporan yang sudah ada.
  * - Hari ini dan tanggal setelahnya belum dinilai karena laporan hari ini belum
  *   tentu terlambat.
  * - Satu hari dianggap "terlambat" apabila ada laporan untuk tanggal tersebut,
@@ -81,7 +81,7 @@ class LaporanTerlambatService
         }
 
         $bkus = $bkuQuery->get()
-            ->filter(fn (Bku $bku) => $bku->bkuKontraks->isNotEmpty());
+            ->filter(fn(Bku $bku) => $bku->bkuKontraks->isNotEmpty());
 
         if ($bkus->isEmpty()) {
             return collect();
@@ -107,7 +107,7 @@ class LaporanTerlambatService
             ->each(function (LaporanHarian $laporan) use (&$laporanMap, $kontrakKeBku) {
                 $bkuIdLaporan = $kontrakKeBku[$laporan->bku_kontrak_id] ?? null;
 
-                if (! $bkuIdLaporan) {
+                if (!$bkuIdLaporan) {
                     return;
                 }
 
@@ -132,25 +132,22 @@ class LaporanTerlambatService
             $tanggal = $mulai->copy();
 
             while ($tanggal->lte($selesai)) {
-                if ($tanggal->isWeekday()) {
-                    $punyaKontrakAktif = $bku->bkuKontraks->contains(
-                        fn ($bkuKontrak) => $bkuKontrak->created_at === null
-                            || $bkuKontrak->created_at->copy()->startOfDay()->lt($tanggal)
-                    );
+                $punyaKontrakAktif = $bku->bkuKontraks->contains(
+                    fn($bkuKontrak) => $bkuKontrak->created_at === null
+                        || $bkuKontrak->created_at->copy()->startOfDay()->lt($tanggal)
+                );
 
-                    if ($punyaKontrakAktif) {
-                        $terlambatPadaHariItu = $laporanMap[$bku->id][$tanggal->toDateString()] ?? null;
+                if ($punyaKontrakAktif) {
+                    $terlambatPadaHariItu = $laporanMap[$bku->id][$tanggal->toDateString()] ?? null;
 
-                        if ($terlambatPadaHariItu === null) {
-                            $tidakMelapor++;
-                        } elseif ($terlambatPadaHariItu) {
-                            $terlambat++;
-                        } else {
-                            $tepatWaktu++;
-                        }
+                    if ($terlambatPadaHariItu === null) {
+                        $tidakMelapor++;
+                    } elseif ($terlambatPadaHariItu) {
+                        $terlambat++;
+                    } else {
+                        $tepatWaktu++;
                     }
                 }
-
                 $tanggal->addDay();
             }
 

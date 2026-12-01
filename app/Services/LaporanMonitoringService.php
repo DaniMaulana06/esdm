@@ -44,54 +44,50 @@ class LaporanMonitoringService
 
         while ($tanggal->lt($hariIni)) {
 
-            // Sabtu dan Minggu dilewati
-            if ($tanggal->isWeekday()) {
+            $sudahMelaporPadaTanggal = $sudahMelaporMap[$tanggal->toDateString()] ?? [];
 
-                $sudahMelaporPadaTanggal = $sudahMelaporMap[$tanggal->toDateString()] ?? [];
+            foreach ($bkus as $bku) {
 
-                foreach ($bkus as $bku) {
+                /*
+                 * Kalau BKU tidak memiliki kontrak,
+                 * tidak perlu dianggap sebagai laporan yang hilang.
+                 */
+                if ($bku->bkuKontraks->isEmpty()) {
+                    continue;
+                }
 
-                    /*
-                     * Kalau BKU tidak memiliki kontrak,
-                     * tidak perlu dianggap sebagai laporan yang hilang.
-                     */
-                    if ($bku->bkuKontraks->isEmpty()) {
-                        continue;
-                    }
+                $kontrakIds = $bku->bkuKontraks->pluck('id');
 
-                    $kontrakIds = $bku->bkuKontraks->pluck('id');
+                $sudahMelaporIds = array_values(
+                    array_intersect($sudahMelaporPadaTanggal, $kontrakIds->all())
+                );
 
-                    $sudahMelaporIds = array_values(
-                        array_intersect($sudahMelaporPadaTanggal, $kontrakIds->all())
-                    );
+                /*
+                 * Cari kontrak yang BELUM memiliki laporan.
+                 */
+                $belumMelapor = $bku->bkuKontraks
+                    ->whereNotIn('id', $sudahMelaporIds)
+                    ->filter(function ($bkuKontrak) use ($tanggal) {
+                        return $bkuKontrak->created_at
+                            ? $bkuKontrak->created_at->copy()->startOfDay()->lt($tanggal)
+                            : true;
+                    });
 
-                    /*
-                     * Cari kontrak yang BELUM memiliki laporan.
-                     */
-                    $belumMelapor = $bku->bkuKontraks
-                        ->whereNotIn('id', $sudahMelaporIds)
-                        ->filter(function ($bkuKontrak) use ($tanggal) {
-                            return $bkuKontrak->created_at
-                                ? $bkuKontrak->created_at->startOfDay()->lt($tanggal)
-                                : true;
-                        });
+                if ($belumMelapor->isNotEmpty()) {
 
-                    if ($belumMelapor->isNotEmpty()) {
-
-                        $hasil[] = [
-                            'tanggal' => $tanggal->toDateString(),
-                            'bku_id' => $bku->id,
-                            'bku' => $bku->nama,
-                            'missing_count' => $belumMelapor->count(),
-                            'contracts' => $belumMelapor
-                                ->map(fn($bkuKontrak) => [
-                                    'id' => $bkuKontrak->id,
-                                    'nama' => $bkuKontrak->kontrak->nama,
-                                ])
-                                ->values()
-                                ->all(),
-                        ];
-                    }
+                    $hasil[] = [
+                        'tanggal' => $tanggal->toDateString(),
+                        'bku_id' => $bku->id,
+                        'bku' => $bku->nama,
+                        'missing_count' => $belumMelapor->count(),
+                        'contracts' => $belumMelapor
+                            ->map(fn($bkuKontrak) => [
+                                'id' => $bkuKontrak->id,
+                                'nama' => $bkuKontrak->kontrak->nama,
+                            ])
+                            ->values()
+                            ->all(),
+                    ];
                 }
             }
 
@@ -159,30 +155,28 @@ class LaporanMonitoringService
             });
 
         while ($tanggal->lt($batasTanggalHariIni)) {
-            if ($tanggal->isWeekday()) {
-                $sudahMelaporIds = $sudahMelaporMap[$tanggal->toDateString()] ?? [];
+            $sudahMelaporIds = $sudahMelaporMap[$tanggal->toDateString()] ?? [];
 
-                $belumMelapor = $bku->bkuKontraks
-                    ->whereNotIn('id', $sudahMelaporIds)
-                    ->filter(function ($bkuKontrak) use ($tanggal) {
-                        return $bkuKontrak->created_at
-                            ? $bkuKontrak->created_at->startOfDay()->lt($tanggal)
-                            : true;
-                    });
+            $belumMelapor = $bku->bkuKontraks
+                ->whereNotIn('id', $sudahMelaporIds)
+                ->filter(function ($bkuKontrak) use ($tanggal) {
+                    return $bkuKontrak->created_at
+                        ? $bkuKontrak->created_at->startOfDay()->lt($tanggal)
+                        : true;
+                });
 
-                if ($belumMelapor->isNotEmpty()) {
-                    $hasil[] = [
-                        'tanggal' => $tanggal->toDateString(),
-                        'missing_count' => $belumMelapor->count(),
-                        'contracts' => $belumMelapor
-                            ->map(fn($bkuKontrak) => [
-                                'id' => $bkuKontrak->id,
-                                'nama' => $bkuKontrak->kontrak->nama,
-                            ])
-                            ->values()
-                            ->all(),
-                    ];
-                }
+            if ($belumMelapor->isNotEmpty()) {
+                $hasil[] = [
+                    'tanggal' => $tanggal->toDateString(),
+                    'missing_count' => $belumMelapor->count(),
+                    'contracts' => $belumMelapor
+                        ->map(fn($bkuKontrak) => [
+                            'id' => $bkuKontrak->id,
+                            'nama' => $bkuKontrak->kontrak->nama,
+                        ])
+                        ->values()
+                        ->all(),
+                ];
             }
 
             $tanggal->addDay();
