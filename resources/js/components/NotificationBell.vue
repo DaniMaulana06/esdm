@@ -107,9 +107,9 @@ const badgeLabel = computed(() => (unreadCount.value > 9 ? '9+' : String(unreadC
             </Button>
         </PopoverTrigger>
 
-        <PopoverContent align="end" class="w-[22rem] p-0">
-            <div class="flex items-center justify-between border-b px-4 py-3">
-                <div class="flex items-center gap-2">
+        <PopoverContent align="end" class="w-[min(22rem,calc(100vw_-_2rem))] p-0">
+            <div class="flex items-center justify-between gap-2 border-b px-4 py-3">
+                <div class="flex min-w-0 items-center gap-2">
                     <Bell class="size-6 me-1 shrink-0 text-muted-foreground" />
                     <div>
                         <p class="text-sm font-semibold">Notifikasi</p>

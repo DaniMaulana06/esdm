@@ -30,7 +30,7 @@ const handleUpdate = (value: DateValue | undefined) => {
 
         <Popover>
             <PopoverTrigger as-child>
-                <Button variant="outline" :class="cn('w-[280px] justify-start text-left font-normal', !modelValue && 'text-muted-foreground')">
+                <Button variant="outline" :class="cn('w-[280px] max-w-full justify-start text-left font-normal', !modelValue && 'text-muted-foreground')">
                     <CalendarIcon class="mr-2 h-4 w-4" />
                     {{ modelValue ? modelValue.toString() : 'Pilih tanggal' }}
                 </Button>

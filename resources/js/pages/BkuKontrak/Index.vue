@@ -143,8 +143,8 @@ const showAddDialog = ref(false)
 
     <Head title="BKU Kontrak" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="p-6">
-            <div class="mb-6 flex items-center justify-between">
+        <div class="p-4 sm:p-6">
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 class="text-2xl font-semibold text-gray-900">
                         BKU dengan Kontrak
@@ -235,8 +235,8 @@ const showAddDialog = ref(false)
             </div>
 
             <!-- TABEL DATA -->
-            <div class="overflow-hidden rounded-lg border bg-white shadow-sm">
-                <table class="w-full">
+            <div class="overflow-x-auto rounded-lg border bg-white shadow-sm">
+                <table class="w-full min-w-[760px]">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">No</th>
@@ -306,7 +306,7 @@ const showAddDialog = ref(false)
                 <div class="flex justify-center">
                     <Pagination v-slot="{ page: activePage }" :items-per-page="bkuKontraks.per_page"
                         :total="bkuKontraks.total" :page="bkuKontraks.current_page" @update:page="goToPage">
-                        <PaginationContent v-slot="{ items }">
+                        <PaginationContent v-slot="{ items }" class="flex-wrap justify-center">
                             <PaginationPrevious />
     
                             <template v-for="(item, index) in items" :key="index">

@@ -12,7 +12,7 @@ defineProps<{
 <template>
     <Card>
         <CardHeader>
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
                     <CardTitle>Laporan Terlewat</CardTitle>
                     <p class="mt-1 text-sm text-gray-500">Laporan terlewat lebih dari 7 hari. Klik tanggal untuk mengisi.</p>

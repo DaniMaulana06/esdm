@@ -20,7 +20,7 @@ defineProps<{
 
             <div v-else class="space-y-3">
                 <div v-for="item in items" :key="item.id" class="rounded-lg border p-4">
-                    <div class="flex items-center justify-between">
+                    <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                         <span class="font-medium">
                             {{ item.nama }}
                         </span>

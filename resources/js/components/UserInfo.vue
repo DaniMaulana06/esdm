@@ -7,10 +7,13 @@ import { computed } from 'vue';
 interface Props {
     user: User;
     showEmail?: boolean;
+    /** Sembunyikan nama/email di layar kecil (dipakai pada header). */
+    hideTextOnMobile?: boolean;
 }
 
 const props = withDefaults(defineProps<Props>(), {
     showEmail: false,
+    hideTextOnMobile: false,
 });
 
 const { getInitials } = useInitials();
@@ -27,7 +30,7 @@ const showAvatar = computed(() => props.user.avatar && props.user.avatar !== '')
         </AvatarFallback>
     </Avatar>
 
-    <div class="grid flex-1 text-left text-sm leading-tight">
+    <div :class="['flex-1 text-left text-sm leading-tight', hideTextOnMobile ? 'hidden sm:grid' : 'grid']">
         <span class="truncate font-medium">{{ user.name }}</span>
         <span v-if="showEmail" class="truncate text-xs text-muted-foreground">{{ user.email }}</span>
     </div>

@@ -111,10 +111,10 @@ const goToPage = (page: number) => {
     <Head title="Manajemen User" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="p-6">
+        <div class="p-4 sm:p-6">
 
             <!-- Header -->
-            <div class="mb-6 flex items-center justify-between">
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 class="text-2xl font-semibold text-gray-900">
                         Manajemen User
@@ -134,7 +134,7 @@ const goToPage = (page: number) => {
             <!-- Table -->
             <div class="overflow-hidden rounded-lg border bg-white shadow-sm">
                 <div class="overflow-x-auto">
-                    <table class="w-full">
+                    <table class="w-full min-w-[900px]">
                         <thead class="bg-gray-50">
                             <tr>
                                 <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">
@@ -243,7 +243,7 @@ const goToPage = (page: number) => {
                     <!-- Navigasi halaman -->
                     <Pagination v-slot="{ page: activePage }" :items-per-page="users.per_page" :total="users.total"
                         :page="users.current_page" @update:page="goToPage">
-                        <PaginationContent v-slot="{ items }">
+                        <PaginationContent v-slot="{ items }" class="flex-wrap justify-center">
                             <PaginationPrevious />
 
                             <template v-for="(item, index) in items" :key="index">

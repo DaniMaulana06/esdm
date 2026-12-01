@@ -104,7 +104,7 @@ const resetFilter = () => {
                     <Label class="mb-2 block text-sm font-medium">BKU</Label>
 
                     <Select v-model="bkuModel">
-                        <SelectTrigger class="w-[280px]">
+                        <SelectTrigger class="w-[280px] max-w-full">
                             <SelectValue placeholder="Pilih BKU" />
                         </SelectTrigger>
                         <SelectContent>
@@ -122,7 +122,7 @@ const resetFilter = () => {
                     <Label class="mb-2 block text-sm font-medium">Kontrak</Label>
 
                     <Select v-model="kontrakModel">
-                        <SelectTrigger class="w-[280px]">
+                        <SelectTrigger class="w-[280px] max-w-full">
                             <SelectValue placeholder="Pilih Kontrak" />
                         </SelectTrigger>
                         <SelectContent>

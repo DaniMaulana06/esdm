@@ -381,9 +381,9 @@ const openJustifikasi = (laporan: LaporanHarian) => {
     <Head title="Laporan Harian" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="p-6">
+        <div class="p-4 sm:p-6">
             <!-- HEADER -->
-            <div class="mb-6 flex items-center justify-between">
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 class="text-2xl font-semibold text-gray-900">
                         Laporan Harian
@@ -443,7 +443,7 @@ const openJustifikasi = (laporan: LaporanHarian) => {
                         </Label>
 
                         <Select v-model="bkuId">
-                            <SelectTrigger class="w-[280px]">
+                            <SelectTrigger class="w-[280px] max-w-full">
                                 <SelectValue placeholder="Pilih BKU" />
                             </SelectTrigger>
                             <SelectContent>
@@ -463,7 +463,7 @@ const openJustifikasi = (laporan: LaporanHarian) => {
                             Kontrak
                         </Label>
                         <Select v-model="kontrakId">
-                            <SelectTrigger class="w-[280px]">
+                            <SelectTrigger class="w-[280px] max-w-full">
                                 <SelectValue placeholder="Pilih Kontrak" />
                             </SelectTrigger>
                             <SelectContent>
@@ -479,7 +479,7 @@ const openJustifikasi = (laporan: LaporanHarian) => {
                     </div>
                 </div>
 
-                <div class="mt-4 flex items-end justify-between gap-4">
+                <div class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 
                     <!-- Tanggal -->
                     <div>
@@ -490,7 +490,7 @@ const openJustifikasi = (laporan: LaporanHarian) => {
                         <Popover>
                             <PopoverTrigger as-child>
                                 <Button variant="outline" :class="cn(
-                                    'w-[280px] justify-start text-left font-normal',
+                                    'w-[280px] max-w-full justify-start text-left font-normal',
                                     !tanggal && 'text-muted-foreground',
                                 )
                                     ">
@@ -535,8 +535,8 @@ const openJustifikasi = (laporan: LaporanHarian) => {
             </div>
 
             <!-- TABEL TERKELOMPOK (admin & staf dinas) -->
-            <div v-if="isAdminOrPimpinan && groups" class="overflow-hidden rounded-lg border bg-white shadow-sm">
-                <table class="w-full">
+            <div v-if="isAdminOrPimpinan && groups" class="overflow-x-auto rounded-lg border bg-white shadow-sm">
+                <table class="w-full min-w-[1100px]">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="w-12 px-6 py-3 text-left text-sm font-semibold text-gray-700">
@@ -701,8 +701,8 @@ const openJustifikasi = (laporan: LaporanHarian) => {
 
             <!-- TABEL BIASA (operator BKU) -->
             <div v-if="!isAdminOrPimpinan && laporanHarians"
-                class="overflow-hidden rounded-lg border bg-white shadow-sm">
-                <table class="w-full">
+                class="overflow-x-auto rounded-lg border bg-white shadow-sm">
+                <table class="w-full min-w-[1000px]">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">
@@ -824,7 +824,7 @@ const openJustifikasi = (laporan: LaporanHarian) => {
                 <div class="flex justify-center">
                     <Pagination v-slot="{ page: activePage }" :items-per-page="pager.per_page" :total="pager.total"
                         :page="pager.current_page" @update:page="goToPage">
-                        <PaginationContent v-slot="{ items }">
+                        <PaginationContent v-slot="{ items }" class="flex-wrap justify-center">
                             <PaginationPrevious />
 
                             <template v-for="(item, index) in items" :key="index">

@@ -96,7 +96,7 @@ const submit = () => {
                             </Label>
 
                             <Select v-model="form.bku_kontrak_id">
-                                <SelectTrigger class="w-[280px]">
+                                <SelectTrigger class="w-full">
                                     <SelectValue placeholder="Pilih Kontrak" />
                                 </SelectTrigger>
                                 <SelectContent>

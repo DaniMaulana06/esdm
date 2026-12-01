@@ -26,8 +26,9 @@ const maxProduction = computed(() => {
             </div>
 
             <div v-else class="space-y-3">
-                <div v-for="(item, index) in items" :key="item.tanggal" class="grid grid-cols-[90px_1fr_100px] items-center gap-3">
-                    <span class="text-xs text-gray-500">
+                <div v-for="(item, index) in items" :key="item.tanggal"
+                    class="grid grid-cols-[72px_1fr_84px] items-center gap-2 sm:grid-cols-[90px_1fr_100px] sm:gap-3">
+                    <span class="truncate text-xs text-gray-500">
                         {{ formatDate(item.tanggal) }}
                     </span>
 
@@ -39,7 +40,7 @@ const maxProduction = computed(() => {
                         }"
                     />
 
-                    <span class="text-right text-sm font-medium">
+                    <span class="truncate text-right text-sm font-medium">
                         {{ formatNumber(item.total_produksi) }}
                     </span>
                 </div>

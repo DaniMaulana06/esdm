@@ -406,7 +406,7 @@ const isAdmin = computed(() => {
                     </CardHeader>
 
                     <CardContent class="p-3">
-                        <div class="overflow-hidden rounded-lg border bg-white shadow-sm">
+                        <div class="overflow-x-auto rounded-lg border bg-white shadow-sm">
                             <table class="w-full min-w-[1100px]">
                                 <thead class="border-b bg-gray-50">
                                     <tr>
@@ -608,7 +608,7 @@ const isAdmin = computed(() => {
                         <Pagination v-slot="{ page: activePage }" :items-per-page="justifikasis.per_page"
                             :total="justifikasis.total" :page="justifikasis.current_page" @update:page="goToPage">
 
-                            <PaginationContent v-slot="{ items }">
+                            <PaginationContent v-slot="{ items }" class="flex-wrap justify-center">
                                 <PaginationPrevious />
 
                                 <template v-for="(item, index) in items" :key="index">

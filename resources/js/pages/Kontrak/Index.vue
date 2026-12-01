@@ -125,8 +125,8 @@ const cancelDelete = () => {
 
     <Head title="Kontrak" />
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="p-6">
-            <div class="mb-6 flex items-center justify-between">
+        <div class="p-4 sm:p-6">
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 class="text-2xl font-semibold text-gray-900">
                         Kontrak
@@ -170,8 +170,8 @@ const cancelDelete = () => {
                 </button>
             </div>
 
-            <div class="overflow-hidden rounded-lg border bg-white shadow-sm">
-                <table class="w-full">
+            <div class="overflow-x-auto rounded-lg border bg-white shadow-sm">
+                <table class="w-full min-w-[640px]">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">
@@ -249,7 +249,7 @@ const cancelDelete = () => {
                 <div class="flex justify-center">
                     <Pagination v-slot="{ page: activePage }" :items-per-page="kontraks.per_page"
                         :total="kontraks.total" :page="kontraks.current_page" @update:page="goToPage">
-                        <PaginationContent v-slot="{ items }">
+                        <PaginationContent v-slot="{ items }" class="flex-wrap justify-center">
                             <PaginationPrevious />
 
                             <template v-for="(item, index) in items" :key="index">
