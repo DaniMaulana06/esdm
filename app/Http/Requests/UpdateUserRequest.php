@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Enums\RoleUser;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class UpdateUserRequest extends FormRequest
@@ -50,6 +52,20 @@ class UpdateUserRequest extends FormRequest
                 'min:8',
                 'confirmed',
             ],
+            'current_password' => [
+                'nullable',
+                'string',
+                Rule::requiredIf(fn() => filled($this->input('password'))),
+                function (string $attribute, mixed $value, Closure $fail) use ($user) {
+                    if (blank($this->input('password')) || blank($value)) {
+                        return;
+                    }
+
+                    if(! Hash::check((string) $value, $user->password)){
+                        $fail('Password saat ini tidak sesuai dengan akun ini');
+                    }
+                }
+            ]
         ];
     }
 
@@ -71,6 +87,8 @@ class UpdateUserRequest extends FormRequest
 
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
+
+            'current_password.required' => 'Password saat ini wajib diisi untuk mengganti password.',
         ];
     }
 }

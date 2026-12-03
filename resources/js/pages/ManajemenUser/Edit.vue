@@ -45,6 +45,7 @@ const form = useForm({
     bku_id: props.user.bku_id
         ? String(props.user.bku_id)
         : '',
+    current_password: '',
     password: '',
     password_confirmation: '',
 });
@@ -180,6 +181,22 @@ const submit = () => {
 
                                 <p v-if="form.errors.bku_id" class="text-sm text-red-600">
                                     {{ form.errors.bku_id }}
+                                </p>
+                            </div>
+
+                            <!-- Password Saat Ini -->
+                            <div class="space-y-2">
+                                <Label for="current_password">Password Saat Ini</Label>
+
+                                <Input id="current_password" v-model="form.current_password" type="password"
+                                    autocomplete="off" placeholder="Masukkan password akun ini" />
+
+                                <p class="text-xs text-gray-500">
+                                    Wajib diisi hanya jika Anda mengganti password akun ini.
+                                </p>
+
+                                <p v-if="form.errors.current_password" class="text-sm text-red-600">
+                                    {{ form.errors.current_password }}
                                 </p>
                             </div>
 
