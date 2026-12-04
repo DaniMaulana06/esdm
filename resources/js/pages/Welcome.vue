@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WelcomeBannerCarousel from '@/components/welcome/WelcomeBannerCarousel.vue';
 import WelcomeBkuList from '@/components/welcome/WelcomeBkuList.vue';
 import WelcomeBkuProportion from '@/components/welcome/WelcomeBkuProportion.vue';
 import WelcomeCategoryChart from '@/components/welcome/WelcomeCategoryChart.vue';
@@ -7,6 +8,7 @@ import WelcomeHero from '@/components/welcome/WelcomeHero.vue';
 import WelcomeKpiCards from '@/components/welcome/WelcomeKpiCards.vue';
 import WelcomeMap from '@/components/welcome/WelcomeMap.vue';
 import WelcomeNavbar from '@/components/welcome/WelcomeNavbar.vue';
+import type { BannerTinggi, WelcomeBanner } from '@/components/welcome/types';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
@@ -40,11 +42,17 @@ const props = withDefaults(
         bkuList?: BkuItem[];
         filters?: Filters;
         tahunTersedia?: number[];
+        banners?: WelcomeBanner[];
+        bannerTinggi?: BannerTinggi;
+        bannerRasio?: string | null;
     }>(),
     {
         bkuList: () => [],
         filters: () => ({ bulan: String(new Date().getMonth() + 1), tahun: String(new Date().getFullYear()) }),
         tahunTersedia: () => [new Date().getFullYear()],
+        banners: () => [],
+        bannerTinggi: () => ({ hp: 224, tablet: 288, desktop: 352 }),
+        bannerRasio: null,
     },
 );
 const page = usePage<any>();
@@ -200,56 +208,47 @@ watch(selectedTahun, () => applyPeriodFilter());
 </script>
 
 <template>
-    <Head title="Peta BKU Sumatera Selatan" />
-    <div class="dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-amber-500 selection:text-white">
-        <WelcomeNavbar :authenticated="!!page.props.auth?.user" />
-        <main class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-            <WelcomeHero />
-            <WelcomeKpiCards
-                :selected-kabupaten="selectedKabupaten"
-                :total-bku="filteredBku.length"
-                :total-produksi="totalProduksiFiltered"
-                :label-periode="labelPeriode"
-            />
-            <WelcomeFilterBar
-                :selected-bulan="selectedBulan"
-                :selected-tahun="selectedTahun"
-                :selected-kabupaten="selectedKabupaten"
-                :search-query="searchQuery"
-                :daftar-bulan="DAFTAR_BULAN"
-                :tahun-tersedia="props.tahunTersedia"
-                :daftar-kabupaten="daftarKabupaten"
-                :label-periode="labelPeriode"
-                @update:selected-bulan="selectedBulan = $event"
-                @update:selected-tahun="selectedTahun = $event"
-                @update:selected-kabupaten="selectedKabupaten = $event"
-                @update:search-query="searchQuery = $event"
-                @reset="resetAllFilters"
-            />
 
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <WelcomeCategoryChart
-                    :category-stats="categoryStats"
-                    :hovered-category="hoveredCategory"
-                    :active-hovered-data="activeHoveredData"
-                    :selected-kabupaten="selectedKabupaten"
-                    :total-bku="filteredBku.length"
-                    @update:hovered-category="hoveredCategory = $event"
-                />
-                <WelcomeBkuProportion :bku-list="filteredBku" :selected-kabupaten="selectedKabupaten" :label-periode="labelPeriode" />
-            </div>
+    <Head title="Peta BKU Sumatera Selatan" />
+    <div
+        class="dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-amber-500 selection:text-white">
+
+        <!-- Wrapper banner dan navbar -->
+        <div class="relative w-full">
+            <!-- Banner -->
+            <WelcomeBannerCarousel :banners="props.banners" :tinggi="props.bannerTinggi" :rasio="props.bannerRasio" />
+
+            <!-- Navbar overlay -->
+            <!-- <WelcomeNavbar :authenticated="!!page.props.auth?.user" class="absolute inset-x-0 top-0 z-50" /> -->
+        </div>
+
+        <main class="mx-auto max-w-8xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+            <WelcomeHero />
+            <WelcomeKpiCards :selected-kabupaten="selectedKabupaten" :total-bku="filteredBku.length"
+                :total-produksi="totalProduksiFiltered" :label-periode="labelPeriode" />
+            <WelcomeFilterBar :selected-bulan="selectedBulan" :selected-tahun="selectedTahun"
+                :selected-kabupaten="selectedKabupaten" :search-query="searchQuery" :daftar-bulan="DAFTAR_BULAN"
+                :tahun-tersedia="props.tahunTersedia" :daftar-kabupaten="daftarKabupaten" :label-periode="labelPeriode"
+                @update:selected-bulan="selectedBulan = $event" @update:selected-tahun="selectedTahun = $event"
+                @update:selected-kabupaten="selectedKabupaten = $event" @update:search-query="searchQuery = $event"
+                @reset="resetAllFilters" />
+
+
 
             <!-- Map dan List BKU -->
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div class="lg:col-span-7">
-                    <WelcomeMap
-                        ref="mapRef"
-                        :bku-list="props.bkuList"
-                        :selected-kabupaten="selectedKabupaten"
-                        :label-periode="labelPeriode"
-                        @select-city="selectedKabupaten = $event"
-                        @reset-filter="resetMapFilter"
-                    />
+                    <WelcomeMap ref="mapRef" :bku-list="props.bkuList" :selected-kabupaten="selectedKabupaten"
+                        :label-periode="labelPeriode" @select-city="selectedKabupaten = $event"
+                        @reset-filter="resetMapFilter" />
+
+                    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                        <WelcomeCategoryChart :category-stats="categoryStats" :hovered-category="hoveredCategory"
+                            :active-hovered-data="activeHoveredData" :selected-kabupaten="selectedKabupaten"
+                            :total-bku="filteredBku.length" @update:hovered-category="hoveredCategory = $event" />
+                        <WelcomeBkuPro  portion :bku-list="filteredBku" :selected-kabupaten="selectedKabupaten"
+                            :label-periode="labelPeriode" />
+                    </div>
                 </div>
                 <div class="lg:col-span-5">
                     <WelcomeBkuList :bku-list="filteredBku" :category-meta="CATEGORY_COLORS" />

@@ -24,6 +24,9 @@ class WelcomeController extends Controller
         return Inertia::render('Welcome', [
             'bkuList' => $bkuList,
             'tahunTersedia' => $tahunTersedia,
+            'banners' => config('banner.items', []),
+            'bannerTinggi' => config('banner.tinggi', ['hp' => 224, 'tablet' => 288, 'desktop' => 352]),
+            'bannerRasio' => config('banner.rasio'),
             'filters' => [
                 'bulan' => (string) $bulan,
                 'tahun' => (string) $tahun,
