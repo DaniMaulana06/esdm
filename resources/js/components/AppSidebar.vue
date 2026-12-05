@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/sidebar';
 import type { SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { FileText, Folder, Home, UserRoundCog } from 'lucide-vue-next';
+import { FileText, Folder, History, Home, UserRoundCog } from 'lucide-vue-next';
 import { computed, type Component } from 'vue';
 import AppLogo from './AppLogo.vue';
 import NavCollapsible from './NavCollapsible.vue';
@@ -81,6 +81,12 @@ const navMain: NavGroup[] = [
                 roles: ['admin', 'pimpinan', 'operator_bku'] 
             },
         ],
+    },
+    {
+        title: 'Audit Log',
+        href: '/audit-logs',
+        icon: History,
+        roles: ['admin', 'pimpinan'],
     },
     {
         title: 'Manajemen User',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditLogsController;
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
 use App\Http\Controllers\BkuController;
 use App\Http\Controllers\BkuKontrakController;
@@ -47,6 +48,7 @@ Route::middleware(['auth', 'email.verified'])->group(function () {
         Route::get('bku-kontrak', [BkuKontrakController::class, 'index'])->name('bku-kontrak.index');
         Route::get('sumur', [SumurController::class, 'index'])->name('sumur.index');
         Route::get('laporan-harian', [LaporanHarianController::class, 'index'])->name('laporan-harian.index');
+        Route::get('audit-logs', [AuditLogsController::class, 'index'])->name('audit-logs.index');
 
     });
     Route::get('/dashboard/pdf', [DashboardController::class, 'exportPdf'])

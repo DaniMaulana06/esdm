@@ -4,62 +4,79 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLogs;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class AuditLogsController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Menampilkan riwayat perubahan data dari tabel audit_logs.
+     *
+     * Hanya dapat diakses oleh admin dan pimpinan (lihat route middleware).
      */
-    public function index()
+    public function index(Request $request): Response
     {
-        //
-    }
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'action' => ['nullable', 'string', 'max:100'],
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date'],
+        ]);
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        $query = AuditLogs::query()
+            ->with('user:id,name,email,role');
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        $query->when(
+            $filters['search'] ?? null,
+            function ($query, string $search) {
+                $query->where(function ($sub) use ($search) {
+                    $sub->where('action', 'like', "%{$search}%")
+                        ->orWhere('auditable_type', 'like', "%{$search}%")
+                        ->orWhereHas('user', function ($user) use ($search) {
+                            $user->where('name', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%");
+                        });
+                });
+            }
+        );
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(AuditLogs $auditLogs)
-    {
-        //
-    }
+        $query->when(
+            $filters['action'] ?? null,
+            fn ($query, string $action) => $query->where('action', $action)
+        );
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(AuditLogs $auditLogs)
-    {
-        //
-    }
+        $query->when(
+            $filters['dari'] ?? null,
+            fn ($query, string $dari) => $query->whereDate('created_at', '>=', $dari)
+        );
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, AuditLogs $auditLogs)
-    {
-        //
-    }
+        $query->when(
+            $filters['sampai'] ?? null,
+            fn ($query, string $sampai) => $query->whereDate('created_at', '<=', $sampai)
+        );
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(AuditLogs $auditLogs)
-    {
-        //
+        $logs = $query
+            ->latest('created_at')
+            ->latest('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        $actions = AuditLogs::query()
+            ->select('action')
+            ->distinct()
+            ->orderBy('action')
+            ->pluck('action')
+            ->values();
+
+        return Inertia::render('AuditLogs/Index', [
+            'logs' => $logs,
+            'actions' => $actions,
+            'filters' => [
+                'search' => $filters['search'] ?? '',
+                'action' => $filters['action'] ?? '',
+                'dari' => $filters['dari'] ?? '',
+                'sampai' => $filters['sampai'] ?? '',
+            ],
+        ]);
     }
 }
