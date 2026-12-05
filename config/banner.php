@@ -51,7 +51,7 @@ return [
     |
     */
     'tinggi' => [
-        'hp' => 224,
+        'hp' => 300,
         'tablet' => 288,
         'desktop' => 600,
     ],
@@ -61,13 +61,26 @@ return [
     | Mode Rasio (opsional)
     |--------------------------------------------------------------------------
     |
-    | Kosongkan (null) untuk memakai 'tinggi' di atas.
-    | Isi dengan rasio foto, contoh '3 / 2', agar tinggi banner otomatis
-    | mengikuti lebar layar dan foto tidak terpotong sama sekali.
-    | Konsekuensinya banner jadi lebih tinggi (di desktop +-810px).
+    | Bila diisi, tinggi banner dihitung dari LEBAR layar (bukan dari 'tinggi'
+    | di atas), jadi foto tidak terpotong. Bisa diatur per ukuran layar:
+    |
+    |   'rasio' => '3 / 2',                    // sama untuk semua layar
+    |   'rasio' => [                           // per breakpoint
+    |       'hp'      => '4 / 3',              // < 640px
+    |       'tablet'  => '16 / 9',             // 640px - 1023px
+    |       'desktop' => '16 / 5',             // >= 1024px
+    |   ],
+    |
+    | Semakin kecil angka rasio (mis. '4 / 3'), semakin TINGGI banner.
+    | Isi null untuk kembali memakai 'tinggi' di atas.
+    | Breakpoint yang tidak diisi akan memakai rasio breakpoint sebelumnya.
     |
     */
-    'rasio' => '16 / 4',
+    'rasio' => [
+        'hp' => '4 / 3',
+        'tablet' => '16 / 9',
+        'desktop' => '16 / 5',
+    ],
 
     'items' => [
         [
@@ -98,22 +111,6 @@ return [
             'gambar' => '/images/welcome/banner/pakgub.webp',
             'judul' => 'Dukungan Pemerintah Daerah',
             'subjudul' => 'Gubernur Sumatera Selatan pada kegiatan pengiriman minyak bumi.',
-            'posisi' => 'kiri-bawah',
-            'sumber' => '@pemprov_sumsel',
-            'sumberUrl' => 'https://www.instagram.com/pemprov_sumateraselatan/'
-        ],
-        [
-            'gambar' => '/images/welcome/banner/sumurminyak2.webp',
-            // 'judul' => 'Minyak Bumi Mengalir dari Sumur',
-            // 'subjudul' => 'Hasil produksi ditampung pada bak penampungan.',
-            'posisi' => 'kiri-bawah',
-            'sumber' => '@pemprov_sumsel',
-            'sumberUrl' => 'https://www.instagram.com/pemprov_sumateraselatan/'
-        ],
-        [
-            'gambar' => '/images/welcome/banner/pakgub2.webp',
-            // 'judul' => 'Peninjauan Drum Penampung Minyak',
-            // 'subjudul' => 'Pemerintah provinsi meninjau langsung hasil produksi sumur masyarakat.',
             'posisi' => 'kiri-bawah',
             'sumber' => '@pemprov_sumsel',
             'sumberUrl' => 'https://www.instagram.com/pemprov_sumateraselatan/'

@@ -19,14 +19,14 @@ defineProps<{
 </script>
 
 <template>
-    <section class="dark:border-slate-800 dark:bg-slate-900 flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+    <section class="dark:border-slate-800 dark:bg-slate-900 flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
         <div class="dark:border-slate-800 dark:bg-slate-900/50 flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-3">
             <h3 class="dark:text-slate-200 flex items-center gap-2 text-sm font-semibold text-slate-800">
                 <Building2 class="h-4 w-4 text-amber-500" />Daftar Unit BKU
             </h3>
             <span class="text-xs font-medium text-slate-500">{{ bkuList.length }} BKU</span>
         </div>
-        <div class="max-h-[550px] min-h-0 flex-1 overflow-y-auto p-3">
+        <div class="min-h-0 flex-1 overflow-y-auto p-3">
             <ul v-if="bkuList.length > 0" class="space-y-2">
                 <li
                     v-for="bku in bkuList"

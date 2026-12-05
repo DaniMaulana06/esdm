@@ -7,9 +7,8 @@ import WelcomeFilterBar from '@/components/welcome/WelcomeFilterBar.vue';
 import WelcomeHero from '@/components/welcome/WelcomeHero.vue';
 import WelcomeKpiCards from '@/components/welcome/WelcomeKpiCards.vue';
 import WelcomeMap from '@/components/welcome/WelcomeMap.vue';
-import WelcomeNavbar from '@/components/welcome/WelcomeNavbar.vue';
-import type { BannerTinggi, WelcomeBanner } from '@/components/welcome/types';
-import { Head, router, usePage } from '@inertiajs/vue3';
+import type { BannerRasio, BannerTinggi, WelcomeBanner } from '@/components/welcome/types';
+import { Head, router } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 interface BkuItem {
@@ -44,7 +43,7 @@ const props = withDefaults(
         tahunTersedia?: number[];
         banners?: WelcomeBanner[];
         bannerTinggi?: BannerTinggi;
-        bannerRasio?: string | null;
+        bannerRasio?: BannerRasio | null;
     }>(),
     {
         bkuList: () => [],
@@ -55,7 +54,6 @@ const props = withDefaults(
         bannerRasio: null,
     },
 );
-const page = usePage<any>();
 
 const NAMA_BULAN: Record<string, string> = {
     '1': 'Januari',
@@ -235,23 +233,24 @@ watch(selectedTahun, () => applyPeriodFilter());
 
 
 
-            <!-- Map dan List BKU -->
+            <!-- Map + proporsi (kolom kiri) dan List BKU (kanan, tinggi mengikuti kolom kiri) -->
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <div class="lg:col-span-7">
+                <div class="flex flex-col gap-6 lg:col-span-7">
                     <WelcomeMap ref="mapRef" :bku-list="props.bkuList" :selected-kabupaten="selectedKabupaten"
                         :label-periode="labelPeriode" @select-city="selectedKabupaten = $event"
                         @reset-filter="resetMapFilter" />
 
-                    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                        <WelcomeBkuProportion :bku-list="filteredBku" :selected-kabupaten="selectedKabupaten"
+                            :label-periode="labelPeriode" />
                         <WelcomeCategoryChart :category-stats="categoryStats" :hovered-category="hoveredCategory"
                             :active-hovered-data="activeHoveredData" :selected-kabupaten="selectedKabupaten"
                             :total-bku="filteredBku.length" @update:hovered-category="hoveredCategory = $event" />
-                        <WelcomeBkuPro  portion :bku-list="filteredBku" :selected-kabupaten="selectedKabupaten"
-                            :label-periode="labelPeriode" />
                     </div>
                 </div>
-                <div class="lg:col-span-5">
-                    <WelcomeBkuList :bku-list="filteredBku" :category-meta="CATEGORY_COLORS" />
+
+                <div class="lg:relative lg:col-span-5">
+                    <WelcomeBkuList class="lg:absolute lg:inset-0" :bku-list="filteredBku" :category-meta="CATEGORY_COLORS" />
                 </div>
             </div>
         </main>

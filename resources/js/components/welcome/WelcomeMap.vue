@@ -144,7 +144,7 @@ defineExpose({ flyToDefault });
                 <RotateCcw class="h-3 w-3" />Reset Peta
             </button>
         </div>
-        <div class="relative z-0 h-[550px] w-full">
+        <div class="relative z-0 h-[500px] w-full">
             <div ref="mapContainer" class="h-full w-full"></div>
         </div>
     </section>

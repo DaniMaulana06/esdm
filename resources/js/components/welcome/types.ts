@@ -13,3 +13,9 @@ export interface BannerTinggi {
     tablet: number;
     desktop: number;
 }
+
+/**
+ * Rasio banner. Bisa satu nilai untuk semua layar ('3 / 2'),
+ * atau per breakpoint: { hp, tablet, desktop }.
+ */
+export type BannerRasio = string | Partial<Record<'hp' | 'tablet' | 'desktop', string>>;

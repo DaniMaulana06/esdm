@@ -98,105 +98,90 @@ const formatPercent = (value: number) => value.toLocaleString('id-ID', { maximum
 
 <template>
     <section class="dark:border-slate-800 dark:bg-slate-900 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-        <div class="dark:border-slate-800 dark:bg-slate-900/50 flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+        <div
+            class="dark:border-slate-800 dark:bg-slate-900/50 flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-3">
             <h3 class="dark:text-slate-200 flex items-center gap-2 text-sm font-semibold text-slate-800">
                 <ChartPie class="h-4 w-4 text-emerald-500" />Proporsi Produksi per BKU
             </h3>
-            <span
-                v-if="selectedKabupaten"
-                class="dark:bg-amber-950/80 dark:text-amber-300 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800"
-            >
+            <span v-if="selectedKabupaten"
+                class="dark:bg-amber-950/80 dark:text-amber-300 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
                 {{ selectedKabupaten }}
             </span>
-            <span
-                v-else-if="labelPeriode"
-                class="dark:bg-slate-800 dark:text-slate-300 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
-            >
+            <span v-else-if="labelPeriode"
+                class="dark:bg-slate-800 dark:text-slate-300 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                 {{ labelPeriode }}
             </span>
             <span v-else class="text-[11px] text-slate-500">Semua Wilayah</span>
         </div>
+
         <div class="p-5">
-            <div v-if="segments.length > 0">
-                <div class="relative flex items-center justify-center py-1">
-                    <div class="relative h-36 w-36">
-                        <svg viewBox="0 0 42 42" class="h-full w-full">
-                            <circle
-                                cx="21"
-                                cy="21"
-                                r="15.91549430918954"
-                                fill="transparent"
-                                stroke="currentColor"
-                                stroke-width="5"
-                                class="dark:text-slate-800 text-slate-100"
-                            />
-                            <circle
-                                v-for="slice in segments"
-                                :key="slice.key"
-                                cx="21"
-                                cy="21"
-                                r="15.91549430918954"
-                                fill="transparent"
-                                :stroke="slice.color"
-                                :stroke-width="hoveredKey === slice.key ? '6.5' : '5'"
-                                :stroke-dasharray="slice.strokeDash"
-                                :stroke-dashoffset="slice.strokeOffset"
-                                transform="rotate(-90 21 21)"
-                                class="cursor-pointer transition-all duration-300"
-                                :class="{ 'opacity-40': hoveredKey && hoveredKey !== slice.key }"
-                                @mouseenter="hoveredKey = slice.key"
-                                @mouseleave="hoveredKey = null"
-                            />
-                        </svg>
-                        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                            <template v-if="activeSegment">
-                                <span class="dark:text-white text-2xl font-bold tracking-tight text-slate-800"
-                                    >{{ formatPercent(activeSegment.percentage) }}%</span
-                                >
-                                <span class="dark:text-slate-400 max-w-[90px] truncate text-[10px] font-semibold text-slate-500">{{
+            <div v-if="segments.length > 0" class="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
+                <!-- Donut chart (kiri) -->
+                <div class="relative h-36 w-36 flex-shrink-0 sm:h-40 sm:w-40">
+                    <svg viewBox="0 0 42 42" class="h-full w-full">
+                        <circle cx="21" cy="21" r="15.91549430918954" fill="transparent" stroke="currentColor"
+                            stroke-width="5" class="dark:text-slate-800 text-slate-100" />
+                        <circle v-for="slice in segments" :key="slice.key" cx="21" cy="21" r="15.91549430918954"
+                            fill="transparent" :stroke="slice.color"
+                            :stroke-width="hoveredKey === slice.key ? '6.5' : '5'" :stroke-dasharray="slice.strokeDash"
+                            :stroke-dashoffset="slice.strokeOffset" transform="rotate(-90 21 21)"
+                            class="cursor-pointer transition-all duration-300"
+                            :class="{ 'opacity-40': hoveredKey && hoveredKey !== slice.key }"
+                            @mouseenter="hoveredKey = slice.key" @mouseleave="hoveredKey = null" />
+                    </svg>
+
+                    <div
+                        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <template v-if="activeSegment">
+                            <span class="dark:text-white text-2xl font-bold tracking-tight text-slate-800">{{
+                                formatPercent(activeSegment.percentage)
+                                }}%</span>
+                            <span
+                                class="dark:text-slate-400 max-w-[90px] truncate text-[10px] font-semibold text-slate-500">{{
                                     activeSegment.name
                                 }}</span>
-                            </template>
-                            <template v-else>
-                                <span class="dark:text-white text-2xl font-bold tracking-tight text-slate-800">{{
-                                    formatCompact(totalProduksi)
+                        </template>
+                        <template v-else>
+                            <span class="dark:text-white text-2xl font-bold tracking-tight text-slate-800">{{
+                                formatCompact(totalProduksi)
                                 }}</span>
-                                <span class="text-[10px] font-medium uppercase tracking-wider text-slate-400">Barel</span>
-                            </template>
-                        </div>
+                            <span class="text-[10px] font-medium tracking-wider text-slate-400 uppercase">Barel</span>
+                        </template>
                     </div>
                 </div>
-                <div class="mt-3 grid grid-cols-2 gap-2">
-                    <div
-                        v-for="slice in segments"
-                        :key="slice.key"
-                        @mouseenter="hoveredKey = slice.key"
+
+                <!-- Legenda vertikal (kanan) -->
+                <div class="min-w-0 flex-1 space-y-1.5">
+                    <div v-for="slice in segments" :key="slice.key" @mouseenter="hoveredKey = slice.key"
                         @mouseleave="hoveredKey = null"
-                        class="flex cursor-pointer items-center justify-between gap-2 rounded-lg border p-2 transition-all"
-                        :class="
-                            hoveredKey === slice.key
+                        class="flex cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 transition-all"
+                        :class="hoveredKey === slice.key
                                 ? 'dark:border-slate-700 dark:bg-slate-800 border-slate-300 bg-slate-50 shadow-sm'
                                 : 'dark:border-slate-800/80 dark:bg-slate-900/40 dark:hover:bg-slate-800/60 border-slate-100 bg-slate-50/50 hover:bg-slate-50'
-                        "
-                    >
-                        <div class="flex min-w-0 items-center gap-1.5">
-                            <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full" :style="{ backgroundColor: slice.color }" />
-                            <span class="dark:text-slate-300 truncate text-xs font-semibold text-slate-700" :title="slice.name">{{
-                                slice.name
-                            }}</span>
+                            ">
+                        <div class="flex min-w-0 items-center gap-2">
+                            <span class="h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                                :style="{ backgroundColor: slice.color }" />
+                            <span class="dark:text-slate-300 truncate text-xs font-semibold text-slate-700"
+                                :title="slice.name">{{
+                                    slice.name
+                                }}</span>
                         </div>
-                        <div class="flex flex-shrink-0 items-center gap-1 text-xs">
-                            <span class="dark:text-white font-bold text-slate-900"> {{ formatCompact(slice.value) }} (Barel)</span>
+
+                        <div class="flex flex-shrink-0 items-center gap-1.5 text-xs">
+                            <span class="dark:text-white font-bold text-slate-900">{{ formatCompact(slice.value)
+                                }}</span>
                             <span
-                                class="dark:bg-slate-800 dark:text-slate-300 rounded bg-slate-200/70 px-1 py-0.5 text-[10px] font-bold text-slate-700"
-                            >
+                                class="dark:bg-slate-800 dark:text-slate-300 rounded bg-slate-200/70 px-1 py-0.5 text-[10px] font-bold text-slate-700">
                                 {{ formatPercent(slice.percentage) }}%
                             </span>
                         </div>
                     </div>
                 </div>
             </div>
-            <div v-else class="py-6 text-center text-sm text-slate-500">Belum ada data produksi BKU untuk filter ini.</div>
+
+            <div v-else class="py-6 text-center text-sm text-slate-500">Belum ada data produksi BKU untuk filter ini.
+            </div>
         </div>
     </section>
 </template>

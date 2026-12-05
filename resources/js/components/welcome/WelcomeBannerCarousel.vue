@@ -3,17 +3,21 @@ import type { CarouselApi } from '@/components/ui/carousel';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { ChevronLeft, ChevronRight, ImageOff, Instagram } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import type { BannerTinggi, WelcomeBanner } from './types';
+import type { BannerRasio, BannerTinggi, WelcomeBanner } from './types';
+import Autoplay from 'embla-carousel-autoplay';
+
+const autoplay = Autoplay({ delay: 3000, stopOnInteraction: false, stopOnMouseEnter: true });
+const plugins = computed(() => (slides.value.length > 1 ? [autoplay] : []));
 
 const props = withDefaults(
     defineProps<{
         banners?: WelcomeBanner[];
         tinggi?: BannerTinggi;
-        rasio?: string | null;
+        rasio?: BannerRasio | null;
     }>(),
     {
         banners: () => [],
-        tinggi: () => ({ hp: 224, tablet: 288, desktop: 352 }),
+        tinggi: () => ({ hp: 300, tablet: 288, desktop: 352 }),
         rasio: null,
     },
 );
@@ -26,18 +30,23 @@ const aktif = ref(0);
 const gagalMuat = ref<Record<number, boolean>>({});
 
 // Tinggi frame diatur dari config/banner.php ('tinggi' / 'rasio'), bukan di file ini.
-const pakaiRasio = computed(() => Boolean(props.rasio));
+const rasioHp = computed(() => (typeof props.rasio === 'string' ? props.rasio : (props.rasio?.hp ?? null)));
+const rasioTablet = computed(() => (typeof props.rasio === 'string' ? props.rasio : (props.rasio?.tablet ?? null)));
+const rasioDesktop = computed(() => (typeof props.rasio === 'string' ? props.rasio : (props.rasio?.desktop ?? null)));
+
+// Mode rasio aktif kalau minimal satu breakpoint punya nilai rasio.
+const pakaiRasio = computed(() => Boolean(rasioHp.value || rasioTablet.value || rasioDesktop.value));
 
 const gayaTinggi = computed<Record<string, string>>(() => {
     const gaya: Record<string, string> = {
-        '--tinggi-banner-hp': `${props.tinggi?.hp ?? 224}px`,
+        '--tinggi-banner-hp': `${props.tinggi?.hp ?? 300}px`,
         '--tinggi-banner-tablet': `${props.tinggi?.tablet ?? 288}px`,
         '--tinggi-banner-desktop': `${props.tinggi?.desktop ?? 352}px`,
     };
 
-    if (props.rasio) {
-        gaya['--rasio-banner'] = props.rasio;
-    }
+    if (rasioHp.value) gaya['--rasio-banner-hp'] = rasioHp.value;
+    if (rasioTablet.value) gaya['--rasio-banner-tablet'] = rasioTablet.value;
+    if (rasioDesktop.value) gaya['--rasio-banner-desktop'] = rasioDesktop.value;
 
     return gaya;
 });
@@ -68,13 +77,14 @@ const overlayJudul = (banner: WelcomeBanner) =>
 
 // Gaya tombol panah: mengikuti Button shadcn, tapi tampil di atas foto.
 const gayaPanah =
-    'top-1/2 hidden h-9 w-9 -translate-y-1/2 border-0 bg-slate-950/45 text-white opacity-0 ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-slate-950/70 hover:text-white focus-visible:opacity-100 disabled:opacity-0 group-hover:opacity-100 sm:inline-flex';
+    'top-1/2 hidden h-9 w-9 -translate-y-1/2 border-0 bg-slate-950/45 text-white opacity-0 ring-1 ring-white/25 backdrop-blur-sm transition hover:bg-slate-950/70 hover:text-white focus-visible:opacity-100 disabled:opacity-0 group-hover/banner:opacity-100 sm:inline-flex';
 </script>
 
 <template>
-    <Carousel v-if="slides.length" :opts="{ align: 'start', containScroll: 'trimSnaps' }" :style="gayaTinggi"
-        class="carousel-banner group w-full overflow-hidden bg-slate-900 shadow-sm focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-inset focus-visible:outline-none"
-        @init-api="onInitApi">
+    <Carousel v-if="slides.length" :opts="{ align: 'start', containScroll: 'trimSnaps', loop: true }"
+        :style="gayaTinggi"
+        class="carousel-banner group/banner w-full overflow-hidden bg-slate-900 shadow-sm focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-inset focus-visible:outline-none"
+        @init-api="onInitApi" :plugins="plugins">
 
         <CarouselContent class="ml-0">
             <CarouselItem v-for="(banner, index) in slides" :key="`${banner.gambar}-${index}`" class="pl-0"
@@ -123,16 +133,30 @@ const gayaPanah =
                 <span class="sr-only">Banner berikutnya</span>
             </CarouselNext>
 
-            <!-- Dot indikator, sinkron lewat Embla API -->
-            <div class="absolute right-3 bottom-3 flex sm:right-4 sm:bottom-4">
+            <!-- Dot indikator di tengah bawah -->
+            <div class="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2">
                 <div class="flex items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-1.5 backdrop-blur-sm">
                     <button v-for="(banner, index) in slides" :key="`dot-${index}`" type="button"
                         class="h-1.5 rounded-full transition-all focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none"
-                        :class="index === aktif ? 'w-4 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'"
-                        :aria-label="`Tampilkan banner ${index + 1}`"
+                        :class="index === aktif
+                            ? 'w-4 bg-white'
+                            : 'w-1.5 bg-white/50 hover:bg-white/80'" :aria-label="`Tampilkan banner ${index + 1}`"
                         :aria-current="index === aktif ? 'true' : undefined" @click="keSlide(index)"></button>
                 </div>
             </div>
+
+            <!-- Instagram -->
+            <a href="https://www.instagram.com/desdm.sumselprov/" target="_blank" rel="noopener noreferrer"
+                aria-label="Instagram Dinas ESDM Sumsel" title="Kunjungi Instagram Dinas ESDM Sumsel"
+                class="group/instagram absolute right-3 bottom-3 z-10 inline-flex shrink-0 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-2 text-white shadow-sm backdrop-blur-md transition-all duration-300 hover:border-amber-400 hover:bg-white/20 hover:shadow-lg sm:right-4 sm:bottom-3 sm:px-4">
+                <Instagram
+                    class="size-4 text-white transition-all duration-300 group-hover/instagram:scale-110 group-hover/instagram:text-amber-400 sm:size-5" />
+
+                <span
+                    class="hidden text-xs font-semibold text-white transition-colors group-hover/instagram:text-amber-400 sm:inline">
+                    Instagram
+                </span>
+            </a>
         </template>
     </Carousel>
 </template>
@@ -144,7 +168,7 @@ const gayaPanah =
  * Breakpoint mengikuti Tailwind: sm = 640px, lg = 1024px.
  */
 .banner-slide {
-    height: var(--tinggi-banner-hp, 14rem);
+    height: var(--tinggi-banner-hp, 20rem);
 }
 
 @media (min-width: 640px) {
@@ -159,9 +183,21 @@ const gayaPanah =
     }
 }
 
-/* Mode rasio: tinggi mengikuti lebar layar, foto tidak terpotong. */
+/* Mode rasio: tinggi mengikuti lebar layar dan rasio per breakpoint. */
 .banner-slide.banner-slide--rasio {
     height: auto;
-    aspect-ratio: var(--rasio-banner, 3 / 2);
+    aspect-ratio: var(--rasio-banner-hp, 3 / 2);
+}
+
+@media (min-width: 640px) {
+    .banner-slide.banner-slide--rasio {
+        aspect-ratio: var(--rasio-banner-tablet, var(--rasio-banner-hp, 3 / 2));
+    }
+}
+
+@media (min-width: 1024px) {
+    .banner-slide.banner-slide--rasio {
+        aspect-ratio: var(--rasio-banner-desktop, var(--rasio-banner-tablet, var(--rasio-banner-hp, 3 / 2)));
+    }
 }
 </style>
