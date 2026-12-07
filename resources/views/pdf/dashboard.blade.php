@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 
@@ -49,31 +50,37 @@
                 <tr>
                     <th rowspan="3">NO</th>
                     <th rowspan="3">BKU</th>
-                    <th colspan="3">TOTAL SUMUR MINYAK</th>
-                    <th colspan="4">TOTAL PRODUKSI</th>
-                    <th colspan="3">TOTAL LIFTING (BARREL)</th>
+                    <th colspan="4">TOTAL SUMUR MINYAK</th>
+                    <th colspan="5">TOTAL PRODUKSI</th>
+                    <th colspan="4">TOTAL LIFTING (BARREL)</th>
                     <th rowspan="3">TOTAL<br>(BARREL)</th>
                 </tr>
 
                 <tr>
                     <th rowspan="2">PENETAPAN</th>
-                    <th colspan="2">KONTRAK</th>
+                    <th colspan="3">KONTRAK</th>
+
                     <th rowspan="2">TANGGAL</th>
                     <th rowspan="2">PERTAMINA</th>
                     <th rowspan="2">MEDCO</th>
+                    <th rowspan="2">SRMD</th>
                     <th rowspan="2">BARREL</th>
+
                     <th rowspan="2">TANGGAL</th>
                     <th rowspan="2">PERTAMINA</th>
                     <th rowspan="2">MEDCO</th>
+                    <th rowspan="2">SRMD</th>
                 </tr>
 
                 <tr>
                     <th>PERTAMINA</th>
                     <th>MEDCO</th>
+                    <th>SRMD</th>
                 </tr>
             </thead>
 
             <tbody>
+
                 @foreach ($page as $segment)
 
                     @php
@@ -90,13 +97,17 @@
 
                             $produksiPertamina = $harian['produksi_pertamina'] ?? 0;
                             $produksiMedco = $harian['produksi_medco'] ?? 0;
+                            $produksiSeleraya = $harian['produksi_seleraya'] ?? 0;
 
                             $liftingPertamina = $harian['lifting_pertamina'] ?? 0;
                             $liftingMedco = $harian['lifting_medco'] ?? 0;
+                            $liftingSeleraya = $harian['lifting_seleraya'] ?? 0;
                         @endphp
 
                         <tr>
+
                             @if ($dateIndex === 0)
+
                                 <td rowspan="{{ $rowspan }}" class="center">
                                     {{ $segment['nomor'] }}
                                 </td>
@@ -116,7 +127,14 @@
                                 <td rowspan="{{ $rowspan }}" class="center">
                                     {{ number_format($bku['sumur_medco'], 0, ',', '.') }}
                                 </td>
+
+                                <td rowspan="{{ $rowspan }}" class="center">
+                                    {{ number_format($bku['sumur_seleraya'], 0, ',', '.') }}
+                                </td>
+
                             @endif
+
+                            {{-- PRODUKSI --}}
 
                             <td class="center">
                                 {{ $date->translatedFormat('j F') }}
@@ -131,8 +149,18 @@
                             </td>
 
                             <td class="number">
-                                {{ $formatAngka($produksiPertamina + $produksiMedco) }}
+                                {{ $formatAngka($produksiSeleraya) }}
                             </td>
+
+                            <td class="number">
+                                {{ $formatAngka(
+                                    $produksiPertamina
+                                    + $produksiMedco
+                                    + $produksiSeleraya
+                                ) }}
+                            </td>
+
+                            {{-- LIFTING --}}
 
                             <td class="center">
                                 {{ $date->translatedFormat('j F') }}
@@ -146,29 +174,44 @@
                                 {{ $formatAngka($liftingMedco) }}
                             </td>
 
+                            <td class="number">
+                                {{ $formatAngka($liftingSeleraya) }}
+                            </td>
+
                             @if ($dateIndex === 0)
+
                                 <td rowspan="{{ $rowspan }}" class="number total-cell">
                                     {{ $formatAngka($bku['total_lifting']) }}
                                 </td>
+
                             @endif
+
                         </tr>
+
                     @endforeach
+
                 @endforeach
 
-                @if ($loop->last)
-                    <tr class="grand-total">
-                        <td colspan="5" class="center">
-                            TOTAL KESELURUHAN
-                        </td>
-                        <td colspan="3" class="number">
-                            {{ $formatAngka($totalProduksi) }}
-                        </td>
-                        <td colspan="4" class="number">
-                            {{ $formatAngka($totalLifting) }}
-                        </td>
-                    </tr>
-                @endif
+                {{-- TOTAL KESELURUHAN --}}
+
+                <tr class="grand-total">
+
+                    <td colspan="6" class="center">
+                        TOTAL KESELURUHAN
+                    </td>
+
+                    <td colspan="5" class="number">
+                        {{ $formatAngka($totalProduksi) }}
+                    </td>
+
+                    <td colspan="5" class="number">
+                        {{ $formatAngka($totalLifting) }}
+                    </td>
+
+                </tr>
+
             </tbody>
+
         </table>
 
         @if (!$loop->last)

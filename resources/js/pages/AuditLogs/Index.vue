@@ -367,7 +367,7 @@ const diffRows = computed(() => {
                                         <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Aksi</th>
                                         <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">Objek</th>
                                         <th class="px-6 py-3 text-center text-sm font-semibold text-gray-700">Perubahan</th>
-                                        <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">IP</th>
+                                        <!-- <th class="px-6 py-3 text-left text-sm font-semibold text-gray-700">IP</th> -->
                                         <th class="px-6 py-3 text-center text-sm font-semibold text-gray-700">Detail</th>
                                     </tr>
                                 </thead>
@@ -408,9 +408,9 @@ const diffRows = computed(() => {
                                             <span v-else class="text-gray-400"> - </span>
                                         </td>
 
-                                        <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-700">
+                                        <!-- <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-700">
                                             {{ log.ip_address ?? '-' }}
-                                        </td>
+                                        </td> -->
 
                                         <td class="px-6 py-4 text-center">
                                             <Button size="sm" variant="outline" @click="openDetail(log)">
@@ -490,7 +490,7 @@ const diffRows = computed(() => {
                         </div>
 
                         <div>
-                            <span class="block text-xs text-gray-500"> Pengguna </span>
+                            <span class="block text-xs text-gray-500"> Verifikator </span>
                             <span class="font-medium text-gray-900">
                                 {{ selectedLog.user?.name ?? 'Sistem' }}
                                 <template v-if="selectedLog.user"> ({{ selectedLog.user.email }}) </template>
@@ -511,12 +511,12 @@ const diffRows = computed(() => {
                             </span>
                         </div>
 
-                        <div>
+                        <!-- <div>
                             <span class="block text-xs text-gray-500"> IP Address </span>
                             <span class="font-medium text-gray-900">
                                 {{ selectedLog.ip_address ?? '-' }}
                             </span>
-                        </div>
+                        </div> -->
 
                         <div>
                             <span class="block text-xs text-gray-500"> User Agent </span>

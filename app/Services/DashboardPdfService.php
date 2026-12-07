@@ -173,6 +173,7 @@ class DashboardPdfService
 
             $sumurPertamina = 0;
             $sumurMedco = 0;
+            $sumurSeleraya = 0;
 
             foreach ($bku->bkuKontraks as $bkuKontrak) {
                 $namaKontrak = strtolower(
@@ -185,6 +186,10 @@ class DashboardPdfService
 
                 if (str_contains($namaKontrak, 'medco')) {
                     $sumurMedco += $bkuKontrak->sumurs->count();
+                }
+
+                if (str_contains($namaKontrak, 'seleraya')) {
+                    $sumurSeleraya += $bkuKontrak->sumurs->count();
                 }
             }
 
@@ -203,8 +208,11 @@ class DashboardPdfService
                     $harian[$tanggal] = [
                         'produksi_pertamina' => 0,
                         'produksi_medco' => 0,
+                        'produksi_seleraya' => 0,
+
                         'lifting_pertamina' => 0,
                         'lifting_medco' => 0,
+                        'lifting_seleraya' => 0,
                     ];
                 }
 
@@ -223,6 +231,14 @@ class DashboardPdfService
                     $harian[$tanggal]['lifting_medco'] +=
                         (float) $item->total_lifting;
                 }
+
+                if (str_contains($namaKontrak, 'seleraya')) {
+                    $harian[$tanggal]['produksi_seleraya'] +=
+                        (float) $item->total_produksi;
+                
+                    $harian[$tanggal]['lifting_seleraya'] +=
+                        (float) $item->total_lifting;
+                }
             }
 
             //hitung total produksi dan lifting
@@ -237,6 +253,7 @@ class DashboardPdfService
 
                 'sumur_pertamina' => $sumurPertamina,
                 'sumur_medco' => $sumurMedco,
+                'sumur_seleraya' => $sumurSeleraya,
 
                 'total_produksi' => $totalProduksi,
                 'total_lifting' => $totalLifting,

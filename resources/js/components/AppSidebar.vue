@@ -86,7 +86,7 @@ const navMain: NavGroup[] = [
         title: 'Audit Log',
         href: '/audit-logs',
         icon: History,
-        roles: ['admin', 'pimpinan'],
+        roles: ['admin'],
     },
     {
         title: 'Manajemen User',
