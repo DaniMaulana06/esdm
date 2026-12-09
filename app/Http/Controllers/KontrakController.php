@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Filters\KontrakFilter;
 use App\Http\Requests\StoreKontrakRequest;
 use App\Http\Requests\UpdateKontrakRequest;
 use App\Models\Kontrak;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -12,15 +14,19 @@ use Illuminate\Http\RedirectResponse;
 
 class KontrakController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $kontraks = Kontrak::withCount('bkus')
+        $filter = new KontrakFilter($request);
+
+        $kontraks = $filter->apply(Kontrak::query())
+            ->withCount('bkus')
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
         return Inertia::render('Kontrak/Index', [
             'kontraks' => $kontraks,
+            'filters'  => $request->only(['search']),
         ]);
     }
 

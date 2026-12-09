@@ -3,10 +3,12 @@ import Button from '@/components/ui/button/Button.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem, SharedData } from '@/types';
 import { Head, router, Link, usePage } from '@inertiajs/vue3';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
-import { Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Pencil, Plus, RotateCcw, Trash2 } from 'lucide-vue-next';
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import AddKontrakDialog from '@/components/kontrak/AddKontrakDialog.vue';
 import DeleteKontrakDialog from '@/components/kontrak/DeleteKontrakDialog.vue';
 
@@ -38,15 +40,41 @@ interface PaginationData<T> {
 
 const props = defineProps<{
     kontraks: PaginationData<Kontrak>;
+    filters: {
+        search?: string;
+    };
 }>();
 
-const currentQuery = () => {
-    const query = new URLSearchParams(window.location.search);
-    const result: Record<string, string> = {};
-    query.forEach((value, key) => {
-        result[key] = value;
-    });
-    return result;
+const search = ref(props.filters.search ?? '');
+
+const currentQuery = () => ({
+    search: search.value.trim() || undefined,
+});
+
+let searchTimeout: ReturnType<typeof setTimeout> | undefined;
+
+watch(search, (value) => {
+    clearTimeout(searchTimeout);
+
+    searchTimeout = setTimeout(() => {
+        router.get(
+            route('kontrak.index'),
+            { search: value.trim() || undefined },
+            {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+                showProgress: false,
+                only: ['kontraks', 'filters'],
+            },
+        );
+    }, 300);
+});
+
+onBeforeUnmount(() => clearTimeout(searchTimeout));
+
+const resetFilter = () => {
+    search.value = '';
 };
 
 const page = usePage<SharedData>();
@@ -170,6 +198,25 @@ const cancelDelete = () => {
                 </button>
             </div>
 
+            <!-- SEARCH NAMA BKU -->
+            <div class="mb-4 rounded-lg border bg-card p-4 shadow-sm">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                    <div class="w-full sm:flex-1">
+                        <Label for="search" class="mb-2 block text-sm font-medium">
+                            Nama BKU
+                        </Label>
+
+                        <Input id="search" v-model="search" type="search" placeholder="Cari nama BKU..."
+                            class="w-full" />
+                    </div>
+
+                    <Button type="button" variant="outline" class="w-full sm:w-auto" @click="resetFilter">
+                        <RotateCcw :size="16" />
+                        Reset
+                    </Button>
+                </div>
+            </div>
+
             <div class="overflow-x-auto rounded-lg border bg-white shadow-sm">
                 <table class="w-full min-w-[640px]">
                     <thead class="bg-gray-50">
@@ -224,7 +271,7 @@ const cancelDelete = () => {
 
                         <tr v-if="!props.kontraks.data.length">
                             <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">
-                                Belum ada data Kontrak.
+                                {{ props.filters.search ? `Data Kontrak dengan nama BKU "${props.filters.search}" tidak ditemukan.` : 'Belum ada data Kontrak.' }}
                             </td>
                         </tr>
                     </tbody>

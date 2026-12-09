@@ -10,8 +10,8 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem, SharedData } from '@/types';
 import { Head, router, Link, usePage } from '@inertiajs/vue3';
 import { RotateCw } from '@lucide/vue';
-import { MapPin, Pencil, Plus, Search, Trash2 } from 'lucide-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import { MapPin, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -99,7 +99,7 @@ const kontrakId = ref(
 );
 
 const currentQuery = () => ({
-    search: search.value || undefined,
+    search: search.value.trim() || undefined,
     bku_id: isAdminOrPimpinan.value && bkuId.value !== 'all'
         ? bkuId.value
         : undefined,
@@ -110,41 +110,41 @@ const currentQuery = () => ({
 
 const applyFilter = () => {
     router.get(route('sumur.index'), currentQuery(), {
-        preserveState: false,
+        preserveState: true,
         preserveScroll: true,
         replace: true,
+        showProgress: false,
+        only: ['sumurs', 'filters'],
     });
 };
+
+let filterTimeout: ReturnType<typeof setTimeout> | undefined;
+
+watch([search, bkuId, kontrakId], () => {
+    clearTimeout(filterTimeout);
+    filterTimeout = setTimeout(applyFilter, 300);
+});
+
+onBeforeUnmount(() => clearTimeout(filterTimeout));
 
 const resetFilter = () => {
     search.value = '';
     bkuId.value = 'all';
     kontrakId.value = 'all';
-
-    router.get(route('sumur.index'), {}, {
-        preserveState: false,
-        preserveScroll: true,
-        replace: true,
-    });
 };
 
 const goToPage = (page: number) => {
     router.get(
         route('sumur.index'),
         {
-            search: search.value || undefined,
-            bku_id: isAdminOrPimpinan.value && bkuId.value !== 'all'
-                ? bkuId.value
-                : undefined,
-            kontrak_id: kontrakId.value !== 'all'
-                ? kontrakId.value
-                : undefined,
+            ...currentQuery(),
             page,
         },
         {
             preserveState: true,
             preserveScroll: true,
             replace: true,
+            only: ['sumurs', 'filters'],
         },
     );
 };
@@ -263,8 +263,7 @@ const isAdminOrPimpinan = computed(() => {
                             Nama Sumur
                         </Label>
 
-                        <Input id="search" v-model="search" type="text" placeholder="Cari nama sumur..."
-                            @keyup.enter="applyFilter" />
+                        <Input id="search" v-model="search" type="search" placeholder="Cari nama sumur..." />
                     </div>
 
                     <!-- Filter BKU: Admin dan Staf Dinas -->
@@ -319,16 +318,11 @@ const isAdminOrPimpinan = computed(() => {
                     </div>
                 </div>
 
-                <!-- Tombol Filter -->
+                <!-- Tombol Reset -->
                 <div class="mt-4 flex justify-end gap-2">
                     <Button type="button" variant="outline" @click="resetFilter">
                         <RotateCw />
                         Reset
-                    </Button>
-
-                    <Button type="button" @click="applyFilter" class="hover:bg-yellow-600">
-                        <Search class="mr-1 h-4 w-4" />
-                        Terapkan Filter
                     </Button>
                 </div>
             </div>

@@ -207,7 +207,10 @@ watch(selectedTahun, () => applyPeriodFilter());
 
 <template>
 
-    <Head title="Peta BKU Sumatera Selatan" />
+    <Head title="Peta BKU Sumatera Selatan">
+        <link rel="icon" type="image/png" href="/images/logo_esdm.ico">
+        <link rel="apple-touch-icon" href="/images/logo_esdm.ico">
+    </Head>
     <div
         class="dark:bg-slate-950 dark:text-slate-100 min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-amber-500 selection:text-white">
 
@@ -250,7 +253,8 @@ watch(selectedTahun, () => applyPeriodFilter());
                 </div>
 
                 <div class="lg:relative lg:col-span-5">
-                    <WelcomeBkuList class="lg:absolute lg:inset-0" :bku-list="filteredBku" :category-meta="CATEGORY_COLORS" />
+                    <WelcomeBkuList class="lg:absolute lg:inset-0" :bku-list="filteredBku"
+                        :category-meta="CATEGORY_COLORS" />
                 </div>
             </div>
         </main>

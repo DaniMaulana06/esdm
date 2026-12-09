@@ -2,9 +2,9 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem, SharedData } from '@/types';
 import { Head, router, Link, usePage } from '@inertiajs/vue3';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
-import { Pencil, Plus, Search, Trash2, RotateCw } from 'lucide-vue-next';
+import { Pencil, Plus, Trash2, RotateCw } from 'lucide-vue-next';
 import { Label } from '@/components/ui/label';
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 import DeleteBkuDialog from '@/components/bku/DeleteBkuDialog.vue';
@@ -56,26 +56,32 @@ const search = ref(props.filters.search ?? '');
 const kategori = ref(props.filters.kategori ? String(props.filters.kategori) : '');
 
 const currentQuery = () => ({
-    search: search.value || undefined,
+    search: search.value.trim() || undefined,
     kategori: kategori.value !== '' ? kategori.value : undefined,
 });
 
 const applyFilter = () => {
     router.get(route('bku.index'), currentQuery(), {
-        preserveState: false,
+        preserveState: true,
         preserveScroll: true,
         replace: true,
+        showProgress: false,
+        only: ['bkus', 'filters'],
     });
 };
 
+let filterTimeout: ReturnType<typeof setTimeout> | undefined;
+
+watch([search, kategori], () => {
+    clearTimeout(filterTimeout);
+    filterTimeout = setTimeout(applyFilter, 300);
+});
+
+onBeforeUnmount(() => clearTimeout(filterTimeout));
+
 const resetFilter = () => {
     search.value = '';
-    kategori.value = 'all';
-    router.get(route('bku.index'), {}, {
-        preserveState: false,
-        preserveScroll: true,
-        replace: true,
-    });
+    kategori.value = '';
 };
 
 const goToPage = (page: number) => {
@@ -88,6 +94,8 @@ const goToPage = (page: number) => {
         {
             preserveState: true,
             preserveScroll: true,
+            replace: true,
+            only: ['bkus', 'filters'],
         },
     );
 };
@@ -193,8 +201,7 @@ const openDeleteDialog = (bku: Bku) => {
                         <Label for="search" class="mb-2 block text-sm font-medium">
                             Nama BKU
                         </Label>
-                        <Input id="search" v-model="search" type="text" placeholder="Cari Nama BKU / Kota..."
-                            @keyup.enter="applyFilter" />
+                        <Input id="search" v-model="search" type="search" placeholder="Cari Nama BKU / Kota..." />
                     </div>
 
                     <!-- Filter Kategori -->
@@ -217,15 +224,11 @@ const openDeleteDialog = (bku: Bku) => {
                         </Select>
                     </div>
 
-                    <!-- Tombol Filter -->
-                    <div class="mt-6 flex justify-end items-end gap-2">
+                    <!-- Tombol Reset -->
+                    <div class="mt-6 flex items-end justify-end gap-2">
                         <Button type="button" variant="outline" @click="resetFilter">
                             <RotateCw />
                             Reset
-                        </Button>
-                        <Button type="button" @click="applyFilter" class="hover:bg-yellow-600">
-                            <Search class="mr-1 h-4 w-4" />
-                            Terapkan Filter
                         </Button>
                     </div>
                 </div>

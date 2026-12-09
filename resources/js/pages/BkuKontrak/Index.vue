@@ -2,9 +2,9 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { BreadcrumbItem, SharedData } from '@/types';
 import { Head, router, Link, usePage } from '@inertiajs/vue3';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { route } from 'ziggy-js';
-import { Pencil, Plus, RotateCcw, Search, Trash2 } from 'lucide-vue-next';
+import { Pencil, Plus, RotateCcw, Trash2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationNext, PaginationPrevious } from '@/components/ui/pagination';
 import { Label } from '@/components/ui/label';
@@ -68,31 +68,38 @@ const search = ref(props.filters.search ?? '');
 const kontrakId = ref(props.filters.kontrak_id ? String(props.filters.kontrak_id) : 'all');
 
 const currentQuery = () => ({
-    search: search.value || undefined,
+    search: search.value.trim() || undefined,
     kontrak_id: kontrakId.value !== 'all' ? kontrakId.value : undefined,
 });
 const applyFilter = () => {
     router.get(route('bku-kontrak.index'), currentQuery(), {
-        preserveState: false,
+        preserveState: true,
         preserveScroll: true,
         replace: true,
+        showProgress: false,
+        only: ['bkuKontraks', 'filters'],
     });
 };
+
+let filterTimeout: ReturnType<typeof setTimeout> | undefined;
+
+watch([search, kontrakId], () => {
+    clearTimeout(filterTimeout);
+    filterTimeout = setTimeout(applyFilter, 300);
+});
+
+onBeforeUnmount(() => clearTimeout(filterTimeout));
+
 const resetFilter = () => {
     search.value = '';
     kontrakId.value = 'all';
-    router.get(route('bku-kontrak.index'), {}, {
-        preserveState: false,
-        preserveScroll: true,
-        replace: true,
-    });
 };
 
 const goToPage = (page: number) => {
     router.get(
         route('bku-kontrak.index'),
         { ...currentQuery(), page },
-        { preserveState: true, preserveScroll: true, replace: true },
+        { preserveState: true, preserveScroll: true, replace: true, only: ['bkuKontraks', 'filters'] },
     );
 };
 
@@ -195,8 +202,7 @@ const showAddDialog = ref(false)
                         <Label for="search" class="mb-2 block text-sm font-medium">
                             Nama BKU
                         </Label>
-                        <Input id="search" v-model="search" type="text" placeholder="Cari nama BKU..."
-                            @keyup.enter="applyFilter" />
+                        <Input id="search" v-model="search" type="search" placeholder="Cari nama BKU..." />
                     </div>
 
                     <!-- Filter Kontrak -->
@@ -221,15 +227,11 @@ const showAddDialog = ref(false)
                     </div>
                 </div>
 
-                <!-- Tombol Action Filter -->
+                <!-- Tombol Reset -->
                 <div class="mt-4 flex justify-end gap-2">
                     <Button type="button" variant="outline" @click="resetFilter">
                         <RotateCcw />
                         Reset
-                    </Button>
-                    <Button type="button" @click="applyFilter" class="hover:bg-yellow-600">
-                        <Search class="mr-1 h-4 w-4" />
-                        Terapkan Filter
                     </Button>
                 </div>
             </div>
