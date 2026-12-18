@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use app\Services\LaporanMonitoringService;
+use App\Services\LaporanMonitoringService;
 use App\Models\Bku;
 use App\Models\LaporanHarian;
 use App\Models\User;
@@ -45,16 +45,103 @@ class DashboardPdfService
             28 // perkiraan jumlah baris per halaman
         );
 
-        $data = compact(
-            'startDate',
-            'endDate',
-            'rekapPages',
-            'totalProduksi',
-            'totalLifting'
-        );
+        $data = [
+            'startDate' => $startDate,
+            'endDate' => $endDate,
+            'rekapPages' => $rekapPages,
+            'totalProduksi' => $totalProduksi,
+            'totalLifting' => $totalLifting,
+            'logoSrc' => $this->watermarkSource(),
+        ];
 
-        return Pdf::loadView('pdf.dashboard', $data)
+        $pdf = Pdf::loadView('pdf.dashboard', $data)
             ->setPaper('a4', 'landscape');
+
+        // Beberapa hosting membatasi direktori sementara, chroot, atau
+        // koneksi keluar. Set eksplisit agar dompdf tidak gagal diam-diam.
+        $pdf->setOption([
+            'chroot' => base_path(),
+            'temp_dir' => $this->writableDirectory(storage_path('app/dompdf')),
+            'font_dir' => $this->writableDirectory(storage_path('fonts')),
+            'isRemoteEnabled' => false,
+        ]);
+
+        return $pdf;
+    }
+
+    /**
+     * Siapkan logo watermark berukuran kecil sebagai data URI.
+     *
+     * Logo asli berukuran 1080x1080 dipakai dompdf di setiap halaman
+     * (position: fixed) sehingga memori dan waktu render membengkak.
+     * Versi kecil ini dipakai ulang lewat cache di storage.
+     */
+    private function watermarkSource(): ?string
+    {
+        $source = public_path('images/logo_sumsel.png');
+
+        if (!is_file($source) || !is_readable($source)) {
+            return null;
+        }
+
+        $cached = storage_path('app/dompdf/watermark.png');
+
+        if (!function_exists('imagecreatefrompng') || !function_exists('imagepng')) {
+            // Tanpa GD, dompdf masih bisa membaca PNG apa adanya.
+            return $this->imageDataUri($source);
+        }
+
+        $sourceModified = @filemtime($source);
+        $cacheModified = is_file($cached) ? @filemtime($cached) : false;
+
+        if ($cacheModified === false || $sourceModified === false || $cacheModified < $sourceModified) {
+            $this->writableDirectory(dirname($cached));
+
+            $image = @imagecreatefrompng($source);
+
+            if ($image !== false) {
+                $maxSize = 600;
+                $width = imagesx($image);
+                $height = imagesy($image);
+                $ratio = min($maxSize / max($width, 1), $maxSize / max($height, 1), 1);
+
+                $newWidth = max(1, (int) round($width * $ratio));
+                $newHeight = max(1, (int) round($height * $ratio));
+
+                $resized = imagecreatetruecolor($newWidth, $newHeight);
+                imagealphablending($resized, false);
+                imagesavealpha($resized, true);
+                imagefill($resized, 0, 0, imagecolorallocatealpha($resized, 0, 0, 0, 127));
+                imagealphablending($resized, true);
+                imagecopyresampled($resized, $image, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
+                @imagepng($resized, $cached, 9);
+
+                imagedestroy($image);
+                imagedestroy($resized);
+            }
+        }
+
+        return $this->imageDataUri(is_file($cached) ? $cached : $source);
+    }
+
+    private function imageDataUri(string $path): ?string
+    {
+        $contents = @file_get_contents($path);
+
+        if ($contents === false) {
+            return null;
+        }
+
+        return 'data:image/png;base64,' . base64_encode($contents);
+    }
+
+    private function writableDirectory(string $path): string
+    {
+        if (!is_dir($path)) {
+            @mkdir($path, 0775, true);
+        }
+
+        return $path;
     }
 
     private function paginateRecap($rekapBku, $dates, int $rowsPerPage = 18): array

@@ -184,8 +184,12 @@ const kontrakOptions = computed(() => {
 
 const currentQuery = () => ({
     search: search.value || undefined,
-    bku_id: bkuId.value || undefined,
-    kontrak_id: kontrakId.value || undefined,
+    bku_id:
+        bkuId.value && bkuId.value !== 'all' ? bkuId.value : undefined,
+    kontrak_id:
+        kontrakId.value && kontrakId.value !== 'all'
+            ? kontrakId.value
+            : undefined,
     tanggal: tanggal.value ? tanggal.value.toString() : undefined,
     sort: props.filters.sort || undefined,
     direction: props.filters.direction || undefined,

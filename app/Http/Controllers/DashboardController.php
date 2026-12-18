@@ -15,6 +15,7 @@ use App\Services\LaporanTerlambatService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -247,15 +248,6 @@ class DashboardController extends Controller
         $monthExpression = $driver === 'sqlite'
             ? "CAST(strftime('%m', tanggal) AS INTEGER)"
             : 'MONTH(tanggal)';
-
-        // $monthlyRows = $monthlyQuery
-        //     ->selectRaw('EXTRACT(YEAR FROM tanggal) as tahun')
-        //     ->selectRaw('EXTRACT(MONTH FROM tanggal) as bulan')
-        //     ->selectRaw('SUM(total_produksi) as total_produksi')
-        //     ->selectRaw('SUM(total_lifting) as total_lifting')
-        //     ->groupBy('tahun', 'bulan')
-        //     ->get()
-        //     ->keyBy(fn($row) => sprintf('%04d-%02d', $row->tahun, $row->bulan));
 
         $monthlyRows = $monthlyQuery
             ->selectRaw("$yearExpression as tahun")
@@ -500,19 +492,53 @@ class DashboardController extends Controller
 
     public function exportPdf(FilterDashboardRequest $request, DashboardPdfService $pdfService)
     {
+        // Rendering PDF butuh memori & waktu jauh lebih besar dari request biasa.
+        // Dibungkus function_exists karena sebagian hosting menonaktifkan ini_set/set_time_limit.
+        if (function_exists('ini_set')) {
+            @ini_set('memory_limit', '512M');
+            @ini_set('max_execution_time', '300');
+        }
+
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(300);
+        }
+
         $user = $request->user();
 
         $filters = $request->validated();
 
-        $pdf = $pdfService->generate(
-            $user,
-            $filters['start_date'] ?? now()->startOfMonth()->toDateString(),
-            $filters['end_date'] ?? now()->toDateString(),
-            $filters['bku_id'] ?? null,
-            $filters['kontrak_id'] ?? null,
-        );
+        try {
+            $pdf = $pdfService->generate(
+                $user,
+                $filters['start_date'] ?? now()->startOfMonth()->toDateString(),
+                $filters['end_date'] ?? now()->toDateString(),
+                $filters['bku_id'] ?? null,
+                $filters['kontrak_id'] ?? null,
+            );
 
-        return $pdf->stream('laporan-dashboard.pdf');
+            return $pdf->stream('laporan-dashboard.pdf');
+        } catch (\Throwable $e) {
+            // Tanpa log ini, error 500 di hosting hanya tampil sebagai
+            // "Internal Server Error" tanpa petunjuk apa pun.
+            Log::error('Gagal membuat PDF dashboard', [
+                'user_id' => $user?->id,
+                'filters' => $filters,
+                'exception' => $e::class . ': ' . $e->getMessage(),
+                'location' => $e->getFile() . ':' . $e->getLine(),
+                'memory_limit' => ini_get('memory_limit'),
+                'memory_peak' => round(memory_get_peak_usage(true) / 1048576, 1) . ' MB',
+            ]);
+
+            $message = 'Gagal membuat PDF laporan. Silakan coba lagi atau hubungi administrator.';
+
+            if (config('app.debug')) {
+                $message .= "\n\n" . $e::class . ': ' . $e->getMessage()
+                    . "\n" . $e->getFile() . ':' . $e->getLine();
+            }
+
+            return response($message, 500)
+                ->header('Content-Type', 'text/plain; charset=UTF-8');
+        }
     }
 
     private function getTotalSumur(): int

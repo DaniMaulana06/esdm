@@ -11,24 +11,6 @@ class StoreLaporanHarianRequest extends FormRequest
         return $this->user()?->isOperatorBku() || $this->user()?->isAdmin();
     }
 
-    // public function rules(): array
-    // {
-    //     return [
-    //         'bku_kontrak_id' => ['required', 'exists:bku_kontrak,id'],
-    //         'tanggal' => [
-    //             'required',
-    //             'date',
-    //             Rule::unique('laporan_harian')->where(function ($query) {
-    //                 return $query->where('bku_kontrak_id', $this->bku_kontrak_id);
-    //             }),
-    //         ],
-    //         'total_produksi' => ['required', 'numeric', 'min:0'],
-    //         'total_lifting' => ['required', 'numeric', 'min:0'],
-    //         'keterangan' => ['nullable', 'string'],
-    //     ];
-    // }
-
-
     public function rules(): array
     {
         return [

@@ -6,14 +6,20 @@
     <meta charset="UTF-8">
     <title>Rekapitulasi Produksi Minyak Bumi</title>
 
+    @php
+        $cssPath = public_path('css/dashboard.pdf.css');
+    @endphp
+
     <style>
-        {!! file_get_contents(public_path('css/dashboard.pdf.css')) !!}
+        {!! is_readable($cssPath) ? @file_get_contents($cssPath) : '' !!}
     </style>
 </head>
 
 <body>
 
-    <img src="{{ public_path('images/logo_sumsel.png') }}" class="watermark">
+    @if (!empty($logoSrc))
+        <img src="{{ $logoSrc }}" class="watermark">
+    @endif
 
     @php
         $formatAngka = fn($angka) => number_format($angka ?? 0, 2, ',', '.');

@@ -48,25 +48,26 @@ Route::middleware(['auth', 'email.verified'])->group(function () {
         Route::get('bku-kontrak', [BkuKontrakController::class, 'index'])->name('bku-kontrak.index');
         Route::get('sumur', [SumurController::class, 'index'])->name('sumur.index');
         Route::get('laporan-harian', [LaporanHarianController::class, 'index'])->name('laporan-harian.index');
-        Route::get('audit-logs', [AuditLogsController::class, 'index'])->name('audit-logs.index');
-
+        
     });
     Route::get('/dashboard/pdf', [DashboardController::class, 'exportPdf'])
-        ->name('dashboard.pdf')
-        ->middleware('auth');
-
+    ->name('dashboard.pdf')
+    ->middleware('auth');
+    
     Route::get('sumur', [SumurController::class, 'index'])->name('sumur.index');
-
+    
     Route::middleware('admin-or-operator-bku')->group(function () {
         Route::get('sumur/create', [SumurController::class, 'create'])->name('sumur.create');
         Route::post('sumur', [SumurController::class, 'store'])->name('sumur.store');
     });
-
+    
     Route::middleware('admin')->group(function () {
         Route::resource('bku', BkuController::class)->except(['show', 'index']);
         Route::resource('kontrak', KontrakController::class)->except(['show', 'index']);
         Route::resource('bku-kontrak', BkuKontrakController::class)->except(['show', 'index']);
-
+        
+        Route::get('audit-logs', [AuditLogsController::class, 'index'])->name('audit-logs.index');
+        
         Route::get('sumur/{sumur}/edit', [SumurController::class, 'edit'])->name('sumur.edit');
         Route::put('sumur/{sumur}', [SumurController::class, 'update'])->name('sumur.update');
         Route::delete('sumur/{sumur}', [SumurController::class, 'destroy'])->name('sumur.destroy');

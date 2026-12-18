@@ -11,8 +11,7 @@ class AuditLogsController extends Controller
 {
     /**
      * Menampilkan riwayat perubahan data dari tabel audit_logs.
-     *
-     * Hanya dapat diakses oleh admin dan pimpinan (lihat route middleware).
+     * Hanya dapat diakses oleh admin (lihat route middleware).
      */
     public function index(Request $request): Response
     {

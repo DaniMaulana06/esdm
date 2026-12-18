@@ -57,7 +57,10 @@ const kategori = ref(props.filters.kategori ? String(props.filters.kategori) : '
 
 const currentQuery = () => ({
     search: search.value.trim() || undefined,
-    kategori: kategori.value !== '' ? kategori.value : undefined,
+    kategori:
+        kategori.value !== '' && kategori.value !== 'all'
+            ? kategori.value
+            : undefined,
 });
 
 const applyFilter = () => {

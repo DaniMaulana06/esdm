@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class PasswordResetLinkController extends Controller
 {
@@ -32,9 +34,22 @@ class PasswordResetLinkController extends Controller
             'email' => 'required|email',
         ]);
 
-        Password::sendResetLink(
-            $request->only('email')
-        );
+        try {
+            Password::sendResetLink(
+                $request->only('email')
+            );
+        } catch (Throwable $e) {
+            // Jangan biarkan kegagalan SMTP/DB menjadi halaman 500.
+            // Detail teknis tetap dicatat di storage/logs/laravel.log.
+            Log::error('Gagal mengirim email reset password.', [
+                'email' => $request->input('email'),
+                'exception' => $e->getMessage(),
+            ]);
+
+            return back()->withErrors([
+                'email' => 'Tautan reset gagal dikirim. Silakan coba lagi atau hubungi administrator.',
+            ]);
+        }
 
         return back()->with('status', __('A reset link will be sent if the account exists.'));
     }

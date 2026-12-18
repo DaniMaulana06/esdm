@@ -105,7 +105,7 @@ class EmailOtpVerificationController extends Controller
         );
     }
 
-    //memvalidasi OTP dan mengaktifkan email operator
+    //mvalidasi OTP dan mengaktifkan email operator
     public function verify(Request $request): RedirectResponse
     {
         $user = $request->user();

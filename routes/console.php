@@ -11,5 +11,5 @@ Artisan::command('inspire', function () {
 Schedule::command('laporan:kirim-pengingat')
     ->dailyAt('08:00')
     ->timezone('Asia/Jakarta')
-    ->withoutOverlapping();
+    ->withoutOverlapping(60);
 
