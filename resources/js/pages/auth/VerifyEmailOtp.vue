@@ -27,9 +27,13 @@ function sendOtp() {
 }
 
 const otpValue = computed({
-    get: () => otpForm.otp.split(''),
-    set: (val: string[]) => {
-        otpForm.otp = val.join('')
+    get: () => otpForm.otp
+        ? otpForm.otp.split('').map(Number)
+        : [],
+    set: (val: (number | undefined)[]) => {
+        otpForm.otp = val
+            .filter((digit): digit is number => digit !== undefined)
+            .join('')
     },
 })
 
@@ -90,7 +94,7 @@ function verifyOtp() {
                     </Label>
 
                     <div class="flex justify-center">
-                        <PinInput :v-model="otpValue" type="number" placeholder="○" otp @complete="verifyOtp">
+                        <PinInput v-model="otpValue" type="number" placeholder="○" otp @complete="verifyOtp">
                             <PinInputGroup class="gap-2">
                                 <PinInputSlot v-for="(id, index) in 6" :key="id" :index="index"
                                     class="h-12 w-11 rounded-md border text-lg font-semibold" />
